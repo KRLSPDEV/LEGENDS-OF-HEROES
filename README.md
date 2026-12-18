@@ -88,3 +88,8 @@ The three skill slots now trigger lightweight procedural visual effects. Each he
 ## Combat animation and attack feedback
 
 Basic attacks now show short melee arcs for Auren, Nyx, and Bram, while Kael and Lyra launch lightweight visual projectiles. Skill 1 for Kael and Lyra also displays a projectile cue. Combatants with `HeroAnimationDriver` play a brief hit reaction when damaged. Damage remains handled by the existing combat system; these visuals are feedback only. Projectile timing is not yet synchronized with authoritative hit validation, and the system still needs Unity compilation, pooled effects, and Android profiling.
+
+## Directional skill aiming
+
+The mobile practice HUD includes a dedicated right-side aim joystick. Drag it toward an enemy direction, then tap Skill 1, Skill 2, or Ultimate. Skills prioritize valid enemies inside the aim cone and range; if none are in the cone, combat falls back to the current target-lock / nearest-target behavior. The aim direction is relative to the camera yaw and remains selected after releasing the joystick. The camera-look drag area is kept separate from the aim stick.
+
