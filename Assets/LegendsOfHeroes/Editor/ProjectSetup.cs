@@ -43,15 +43,7 @@ namespace LegendsOfHeroes.EditorTools
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Arena Ground";
-            ground.transform.localScale = new Vector3(30f, 1f, 30f);
-            ground.transform.position = Vector3.zero;
-            ground.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Standard"))
-            {
-                name = "Arena Ground Material",
-                color = new Color(0.16f, 0.22f, 0.19f)
-            };
+            ArenaEnvironmentBuilder.Build();
 
             GameObject lightObject = new GameObject("Arena Key Light");
             Light keyLight = lightObject.AddComponent<Light>();
@@ -65,11 +57,11 @@ namespace LegendsOfHeroes.EditorTools
             Camera camera = cameraObject.AddComponent<Camera>();
             camera.fieldOfView = 58f;
             cameraObject.AddComponent<AudioListener>();
-            cameraObject.transform.position = new Vector3(0f, 4f, -6f);
+            cameraObject.transform.position = new Vector3(0f, 7f, -34f);
             cameraObject.transform.rotation = Quaternion.Euler(18f, 0f, 0f);
 
             GameObject spawn = new GameObject("Hero Spawn Point");
-            spawn.transform.position = new Vector3(0f, 0.2f, 0f);
+            spawn.transform.position = new Vector3(0f, 0.2f, -43f);
             GameObject rosterObject = new GameObject("Hero Roster");
             rosterObject.AddComponent<HeroRoster>();
             GameObject bootstrap = new GameObject("Practice Arena Bootstrap");
@@ -88,7 +80,7 @@ namespace LegendsOfHeroes.EditorTools
             };
             AssetDatabase.SaveAssets();
             EditorUtility.DisplayDialog("LEGENDS OF HEROES",
-                "Practice Arena scene created. Add your authored hero prefabs to HeroRoster before running it. The scene intentionally does not spawn primitive character placeholders.",
+                "Three-lane fantasy MOBA arena created with sculpted terrain, stone lanes, river, bridges, team bases, towers and jungle props.",
                 "OK");
         }
     }
