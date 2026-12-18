@@ -120,7 +120,7 @@ namespace LegendsOfHeroes.UI
                 info.rectTransform.anchorMin = new Vector2(0.04f, 0); info.rectTransform.anchorMax = new Vector2(0.76f, 1);
                 info.rectTransform.offsetMin = new Vector2(8, 0); info.rectTransform.offsetMax = Vector2.zero;
                 Button select = CreateButton(card.transform, heroRoster.IsSelected(hero.id) ? "ACTIVE" : "SELECT", new Vector2(0.79f, 0.18f), new Vector2(0.97f, 0.82f));
-                select.interactable = !heroRoster.IsSelected(hero.id) && (hero.goldCost == 0 || shop.IsOwned(hero.id));
+                select.interactable = !heroRoster.IsSelected(hero.id) && (hero.goldCost == 0 || shop.IsOwned("hero_" + hero.id));
                 select.onClick.AddListener(() => { heroRoster.Select(hero.id); ShowHeroes(); });
             }
         }
