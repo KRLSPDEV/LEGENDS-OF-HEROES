@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using LegendsOfHeroes.Heroes;
 
 namespace LegendsOfHeroes.Arena
 {
@@ -41,8 +42,18 @@ namespace LegendsOfHeroes.Arena
         }
         private void Finish(string message)
         {
+            if (finished) return;
             finished = true;
             result = message;
+            HeroCombat hero = playerController != null ? playerController.GetComponent<HeroCombat>() : null;
+            HeroProgression progression = playerController != null ? playerController.GetComponent<HeroProgression>() : null;
+            if (hero != null)
+            {
+                bool won = message.StartsWith("BLUE");
+                int playerLevel = progression != null ? progression.Level : 1;
+                int reward = HeroMasterySystem.AwardMatch(hero.HeroId, won, Time.time - matchStartedAt, playerLevel);
+                Debug.Log("Hero mastery +" + reward + " XP for " + hero.HeroId);
+            }
         }
         private void BuildStyles()
         {
