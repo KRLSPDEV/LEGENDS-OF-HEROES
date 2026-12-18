@@ -230,8 +230,9 @@ namespace LegendsOfHeroes.UI
             int y = 50;
             foreach (ShopItem item in shop.Catalog)
             {
+                string tier = item.kind == ShopItemKind.Skin && item.skinRarity != SkinRarity.None ? "[" + item.skinRarity.ToString().ToUpperInvariant() + "] " : "";
                 string status = shop.IsOwned(item.id) ? "OWNED" : item.price == 0 ? "FREE" : item.price + " " + item.currency;
-                Button button = CreateButton(content, item.displayName + "  •  " + status, new Vector2(0.04f, 0f), new Vector2(0.96f, 0f));
+                Button button = CreateButton(content, tier + item.displayName + "  •  " + status, new Vector2(0.04f, 0f), new Vector2(0.96f, 0f));
                 button.GetComponent<RectTransform>().anchorMin = new Vector2(0.04f, 1f);
                 button.GetComponent<RectTransform>().anchorMax = new Vector2(0.96f, 1f);
                 button.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 1f);
