@@ -208,14 +208,15 @@ namespace LegendsOfHeroes.UI
             else if(tier=="collector") label=label+" • 500 EVENT TOKENS";
             else if(tier=="event") label=label+" • 100 EVENT TOKENS";
             else if(tier=="celestial") label=label+" • LUCKY DRAW ONLY";
-            else if(item!=null) label=label+" • "+item.price+" DIAMONDS;
+            else if(item!=null) label=label+" • "+item.price+" DIAMONDS";
             Button button=CreateButton(parent,label,min,max);
             Text buttonText=button.GetComponentInChildren<Text>(); if(buttonText!=null) buttonText.fontSize=10;
             button.onClick.AddListener(()=>
             {
                 if(isDefault){HeroSkinSystem.Equip(heroId,HeroSkinSystem.GetDefaultSkinId(heroId));ShowHeroes();return;}
                 if(shop.IsOwned(skinId)){HeroSkinSystem.Equip(heroId,skinId);ShowHeroes();return;}
-                
+                if(tier=="celestial" && celestialDraw.Redeem(heroId,shop)){HeroSkinSystem.Equip(heroId,skinId);ShowHeroes();return;}
+                if(tier=="collector" || tier=="event"){ShowEvents();return;}
                 SetHeader();
             });
         }
