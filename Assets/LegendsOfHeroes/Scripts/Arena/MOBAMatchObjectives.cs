@@ -201,7 +201,7 @@ namespace LegendsOfHeroes.Arena
             Combatant target=null;float nearest=attackRange;
             foreach(Combatant c in FindObjectsOfType<Combatant>())
             {
-                if(c==owner||c.Team==owner.Team||!c.IsAlive)continue;
+                if(c==owner||c.Team==owner.Team||c.Team==CombatTeam.Neutral||!c.IsAlive)continue;
                 MOBAStructure structure=c.GetComponent<MOBAStructure>();
                 if(structure!=null && !structure.CanBeTargeted)continue;
                 // Turrets prioritize minions; heroes are valid only when no minion is in range.
