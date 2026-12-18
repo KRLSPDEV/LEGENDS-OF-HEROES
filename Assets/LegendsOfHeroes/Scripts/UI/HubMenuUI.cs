@@ -181,10 +181,11 @@ namespace LegendsOfHeroes.UI
             string equippedSkin=HeroSkinSystem.GetSelectedSkinId(hero.id);
             Text skinTitle=CreateText(previewPanel.transform,"SKIN  •  "+HeroSkinSystem.GetSkinName(hero.id,equippedSkin),11,TextAnchor.MiddleCenter); skinTitle.color=new Color(.72f,.85f,1f); skinTitle.rectTransform.anchorMin=new Vector2(.04f,.35f); skinTitle.rectTransform.anchorMax=new Vector2(.96f,.39f); skinTitle.rectTransform.offsetMin=Vector2.zero; skinTitle.rectTransform.offsetMax=Vector2.zero;
             AddSkinOption(previewPanel.transform,hero.id,"default",new Vector2(.025f,.30f),new Vector2(.335f,.34f));
-            AddSkinOption(previewPanel.transform,hero.id,"epic",new Vector2(.345f,.30f),new Vector2(.655f,.34f));
-            AddSkinOption(previewPanel.transform,hero.id,"collector",new Vector2(.665f,.30f),new Vector2(.975f,.34f));
-            AddSkinOption(previewPanel.transform,hero.id,"event",new Vector2(.18f,.255f),new Vector2(.49f,.295f));
-            AddSkinOption(previewPanel.transform,hero.id,"celestial",new Vector2(.51f,.255f),new Vector2(.82f,.295f));
+            AddSkinOption(previewPanel.transform,hero.id,"elite",new Vector2(.345f,.30f),new Vector2(.655f,.34f));
+            AddSkinOption(previewPanel.transform,hero.id,"epic",new Vector2(.665f,.30f),new Vector2(.975f,.34f));
+            AddSkinOption(previewPanel.transform,hero.id,"collector",new Vector2(.18f,.255f),new Vector2(.49f,.295f));
+            AddSkinOption(previewPanel.transform,hero.id,"event",new Vector2(.51f,.255f),new Vector2(.82f,.295f));
+            AddSkinOption(previewPanel.transform,hero.id,"celestial",new Vector2(.18f,.21f),new Vector2(.82f,.25f));
             Text role=CreateText(previewPanel.transform,hero.role.ToString().ToUpperInvariant(),13,TextAnchor.MiddleCenter); role.color=hero.accent; role.rectTransform.anchorMin=new Vector2(.03f,.205f); role.rectTransform.anchorMax=new Vector2(.97f,.245f); role.rectTransform.offsetMin=Vector2.zero; role.rectTransform.offsetMax=Vector2.zero;
             int masteryLevel=HeroMasterySystem.Level(hero.id); int masteryXp=HeroMasterySystem.ExperienceIntoLevel(hero.id); int masteryNext=HeroMasterySystem.ExperienceToNext(hero.id);
             Text mastery=CreateText(previewPanel.transform,masteryNext>0?"MASTERY  LV. "+masteryLevel+"   •   "+masteryXp+" / "+masteryNext+" XP":"MASTERY  LV. 10   •   MAX",11,TextAnchor.MiddleCenter);
@@ -201,6 +202,7 @@ namespace LegendsOfHeroes.UI
             ShopItem item=isDefault?null:shop.GetItem(skinId);
             string label=isDefault?"DEFAULT":tier.ToUpperInvariant();
             
+            if(tier=="elite") label="ELITE";
             if(tier=="celestial") label="CELESTIAL";
             if(tier=="default") label=HeroSkinSystem.GetSelectedSkinId(heroId)==HeroSkinSystem.GetDefaultSkinId(heroId)?"DEFAULT • EQUIPPED":"DEFAULT";
             else if(owned) label=HeroSkinSystem.GetSelectedSkinId(heroId)==skinId?"EQUIPPED": "EQUIP "+label;
