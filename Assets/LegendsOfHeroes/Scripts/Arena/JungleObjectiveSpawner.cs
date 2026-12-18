@@ -120,7 +120,11 @@ namespace LegendsOfHeroes.Arena
                         float distance=Vector3.Distance(transform.position,candidate.transform.position);
                         if(distance<nearest){nearest=distance;nearestHero=candidate;}
                     }
-                    if(nearestHero!=null) MOBAMatchRewards.AwardNearbyTeam(transform.position,nearestHero.Team,monsterName);
+                    if(nearestHero!=null)
+                    {
+                        MOBAMatchRewards.AwardNearbyTeam(transform.position,nearestHero.Team,monsterName);
+                        if(monsterName=="Lord") SpawnAlliedLord(nearestHero.Team);
+                    }
                 }
                 if(Time.time>=respawnAt){transform.position=home;stats.Configure(CombatTeam.Neutral,maxHealth,false,false);wasAlive=true;}
                 return;
