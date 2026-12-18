@@ -174,12 +174,13 @@ namespace LegendsOfHeroes.UI
             heroPreviewCamera.targetTexture=previewTexture;
             heroPreviewCamera.enabled=true;
             Text name=CreateText(previewPanel.transform,hero.displayName.ToUpperInvariant(),22,TextAnchor.MiddleCenter); name.rectTransform.anchorMin=new Vector2(.03f,.245f); name.rectTransform.anchorMax=new Vector2(.97f,.31f); name.rectTransform.offsetMin=Vector2.zero; name.rectTransform.offsetMax=Vector2.zero;
-            string defaultSkin=HeroSkinSystem.GetDefaultSkinId(hero.id); string alternateSkin=HeroSkinSystem.GetAlternateSkinId(hero.id); string equippedSkin=HeroSkinSystem.GetSelectedSkinId(hero.id);
+            string equippedSkin=HeroSkinSystem.GetSelectedSkinId(hero.id);
             Text skinTitle=CreateText(previewPanel.transform,"SKIN  •  "+HeroSkinSystem.GetSkinName(hero.id,equippedSkin),11,TextAnchor.MiddleCenter); skinTitle.color=new Color(.72f,.85f,1f); skinTitle.rectTransform.anchorMin=new Vector2(.04f,.345f); skinTitle.rectTransform.anchorMax=new Vector2(.96f,.385f); skinTitle.rectTransform.offsetMin=Vector2.zero; skinTitle.rectTransform.offsetMax=Vector2.zero;
-            Button defaultSkinButton=CreateButton(previewPanel.transform,"DEFAULT",new Vector2(.07f,.30f),new Vector2(.48f,.34f)); defaultSkinButton.GetComponentInChildren<Text>().fontSize=12; defaultSkinButton.onClick.AddListener(()=>{HeroSkinSystem.Equip(hero.id,defaultSkin);ShowHeroes();});
-            bool alternateOwned=shop.IsOwned(alternateSkin);
-            Button alternateSkinButton=CreateButton(previewPanel.transform,alternateOwned?"EQUIP CELESTIAL":"UNLOCK  •  1500 GOLD",new Vector2(.52f,.30f),new Vector2(.93f,.34f)); alternateSkinButton.GetComponentInChildren<Text>().fontSize=11;
-            alternateSkinButton.onClick.AddListener(()=>{if(HeroSkinSystem.TryUnlockAndEquip(hero.id,shop)) ShowHeroes(); else SetHeader();});
+            AddSkinOption(previewPanel.transform,hero.id,"default",new Vector2(.025f,.30f),new Vector2(.335f,.34f));
+            AddSkinOption(previewPanel.transform,hero.id,"epic",new Vector2(.345f,.30f),new Vector2(.655f,.34f));
+            AddSkinOption(previewPanel.transform,hero.id,"collector",new Vector2(.665f,.30f),new Vector2(.975f,.34f));
+            AddSkinOption(previewPanel.transform,hero.id,"event",new Vector2(.18f,.255f),new Vector2(.49f,.295f));
+            AddSkinOption(previewPanel.transform,hero.id,"celestial",new Vector2(.51f,.255f),new Vector2(.82f,.295f));
             Text role=CreateText(previewPanel.transform,hero.role.ToString().ToUpperInvariant(),13,TextAnchor.MiddleCenter); role.color=hero.accent; role.rectTransform.anchorMin=new Vector2(.03f,.205f); role.rectTransform.anchorMax=new Vector2(.97f,.245f); role.rectTransform.offsetMin=Vector2.zero; role.rectTransform.offsetMax=Vector2.zero;
             int masteryLevel=HeroMasterySystem.Level(hero.id); int masteryXp=HeroMasterySystem.ExperienceIntoLevel(hero.id); int masteryNext=HeroMasterySystem.ExperienceToNext(hero.id);
             Text mastery=CreateText(previewPanel.transform,masteryNext>0?"MASTERY  LV. "+masteryLevel+"   •   "+masteryXp+" / "+masteryNext+" XP":"MASTERY  LV. 10   •   MAX",11,TextAnchor.MiddleCenter);
@@ -187,6 +188,24 @@ namespace LegendsOfHeroes.UI
             Image masteryTrack=CreateImage(previewPanel.transform,"Mastery Progress Track",new Color(.12f,.15f,.22f,1f)); masteryTrack.rectTransform.anchorMin=new Vector2(.12f,.145f); masteryTrack.rectTransform.anchorMax=new Vector2(.88f,.16f); masteryTrack.rectTransform.offsetMin=Vector2.zero; masteryTrack.rectTransform.offsetMax=Vector2.zero;
             Image masteryFill=CreateImage(masteryTrack.transform,"Mastery Progress Fill",new Color(1f,.72f,.22f,1f)); masteryFill.rectTransform.anchorMin=Vector2.zero; masteryFill.rectTransform.anchorMax=new Vector2(masteryNext>0?Mathf.Clamp01((float)masteryXp/masteryNext):1f,1f); masteryFill.rectTransform.offsetMin=masteryFill.rectTransform.offsetMax=Vector2.zero;
             Text abilities=CreateText(previewPanel.transform,GetAbilityDetails(hero.id),11,TextAnchor.MiddleCenter); abilities.rectTransform.anchorMin=new Vector2(.04f,.015f); abilities.rectTransform.anchorMax=new Vector2(.96f,.14f); abilities.rectTransform.offsetMin=Vector2.zero; abilities.rectTransform.offsetMax=Vector2.zero;
+        }
+        private void AddSkinOption(Transform parent,string heroId,string tier,Vector2 min,Vector2 max)
+        {
+            string skinId=HeroSkinSystem.GetSkinId(heroId,tier);
+            bool isDefault=tier=="default";
+            bool owned=isDefault||shop.IsOwned(skinId);
+            ShopItem item=isDefault?null:shop.GetItem(skinId);
+            string label=isDefault?"DEFAULT":tier.ToUpperInvariant();
+            if(tier=="celestial") label="CELESTIAL";
+            if(owned) label=tier=="default"?"DEFAULT":"EQUIP "+label;
+            else if(item!=null) label=label+" • "+item.price+" "+item.currency;
+            Button button=CreateButton(parent,label,min,max);
+            Text buttonText=button.GetComponentInChildren<Text>(); if(buttonText!=null) buttonText.fontSize=10;
+            button.onClick.AddListener(()=>
+            {
+                if(isDefault){HeroSkinSystem.Equip(heroId,HeroSkinSystem.GetDefaultSkinId(heroId));ShowHeroes();return;}
+                if(HeroSkinSystem.TryUnlockAndEquip(heroId,skinId,shop)) ShowHeroes(); else SetHeader();
+            });
         }
         private static string GetAbilityDetails(string id)
         {
