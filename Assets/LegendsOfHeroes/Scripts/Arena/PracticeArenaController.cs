@@ -39,7 +39,9 @@ namespace LegendsOfHeroes.Arena
             if(direction.sqrMagnitude>.01f) transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(direction),rotationSpeed*Time.deltaTime);
             if(motor.isGrounded && verticalSpeed<0) verticalSpeed=-2f;
             verticalSpeed+=gravity*Time.deltaTime;
-            Vector3 velocity=direction*moveSpeed; velocity.y=verticalSpeed;
+            MatchEquipmentSystem equipment=GetComponent<MatchEquipmentSystem>();
+            float speedBonus=equipment!=null?equipment.MoveSpeedBonus:0f;
+            Vector3 velocity=direction*(moveSpeed*(1f+speedBonus)); velocity.y=verticalSpeed;
             motor.Move(velocity*Time.deltaTime);
             if(cameraPivot!=null)
             {
