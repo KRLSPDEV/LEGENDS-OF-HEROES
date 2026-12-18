@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace LegendsOfHeroes.Economy
 {
-    public enum CurrencyType { Diamonds, Gold, Tickets, HeroFragments, EventTokens }
+    public enum CurrencyType { Diamonds, Gold, Tickets, HeroFragments, EventTokens, CelestialCoins }
 
     /// <summary>Local demo wallet. Diamonds are the hub/shop premium currency; match gold is separate.</summary>
     public sealed class PlayerWallet : MonoBehaviour
@@ -14,6 +14,7 @@ namespace LegendsOfHeroes.Economy
         private const string TicketsKey = "LOH_TICKETS";
         private const string FragmentsKey = "LOH_FRAGMENTS";
         private const string EventTokensKey = "LOH_EVENT_TOKENS";
+        private const string CelestialCoinsKey = "LOH_CELESTIAL_COINS";
 
         public int Diamonds { get; private set; }
         [Obsolete("Use Diamonds. Match equipment gold is a separate match-only currency.")]
@@ -21,6 +22,7 @@ namespace LegendsOfHeroes.Economy
         public int Tickets { get; private set; }
         public int HeroFragments { get; private set; }
         public int EventTokens { get; private set; }
+        public int CelestialCoins { get; private set; }
         public event Action<CurrencyType, int> BalanceChanged;
 
         private void Awake()
@@ -37,6 +39,7 @@ namespace LegendsOfHeroes.Economy
             Tickets = PlayerPrefs.GetInt(TicketsKey, 5);
             HeroFragments = PlayerPrefs.GetInt(FragmentsKey, 0);
             EventTokens = PlayerPrefs.GetInt(EventTokensKey, 0);
+            CelestialCoins = PlayerPrefs.GetInt(CelestialCoinsKey, 0);
             PlayerPrefs.Save();
         }
 
@@ -47,6 +50,7 @@ namespace LegendsOfHeroes.Economy
                 case CurrencyType.Tickets: return Tickets;
                 case CurrencyType.HeroFragments: return HeroFragments;
                 case CurrencyType.EventTokens: return EventTokens;
+                case CurrencyType.CelestialCoins: return CelestialCoins;
                 default: return Diamonds;
             }
         }
