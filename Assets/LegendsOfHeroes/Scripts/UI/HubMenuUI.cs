@@ -23,6 +23,9 @@ namespace LegendsOfHeroes.UI
         private Text balances;
         private RectTransform content;
         private Font font;
+        private Camera heroPreviewCamera;
+        private GameObject previewModel;
+        private RenderTexture previewTexture;
 
         private void Awake()
         {
@@ -105,29 +108,52 @@ namespace LegendsOfHeroes.UI
             ClearContent();
             SetHeader();
             AddLine("CHOOSE YOUR HERO", 26, 42);
-            AddLine("Selected: " + heroRoster.SelectedHeroId.ToUpperInvariant(), 16, 82);
+            AddLine("Select a hero to view their 3D showcase.", 15, 82);
             HeroDefinition[] roster = heroRoster.Heroes;
+            HeroDefinition selectedHero = heroRoster.Get(heroRoster.SelectedHeroId);
+            if (selectedHero != null) BuildHeroPreview(selectedHero);
             for (int i = 0; i < roster.Length; i++)
             {
                 HeroDefinition hero = roster[i];
                 int y = 128 + i * 88;
                 Image card = CreateImage(content, "Hero Card " + hero.displayName, new Color(0.11f, 0.14f, 0.23f, 1f));
                 RectTransform cardRt = card.rectTransform;
-                cardRt.anchorMin = new Vector2(0.035f, 1f); cardRt.anchorMax = new Vector2(0.965f, 1f);
+                cardRt.anchorMin = new Vector2(0.035f, 1f); cardRt.anchorMax = new Vector2(0.60f, 1f);
                 cardRt.pivot = new Vector2(0.5f, 1f); cardRt.anchoredPosition = new Vector2(0, -y); cardRt.sizeDelta = new Vector2(0, 76);
                 Image accent = CreateImage(card.transform, "Role Accent", hero.accent);
                 accent.rectTransform.anchorMin = new Vector2(0, 0); accent.rectTransform.anchorMax = new Vector2(0, 1);
                 accent.rectTransform.sizeDelta = new Vector2(7, 0); accent.rectTransform.anchoredPosition = Vector2.zero;
                 string state = heroRoster.IsSelected(hero.id) ? "SELECTED" : (hero.goldCost == 0 ? "FREE" : hero.goldCost + " GOLD");
                 Text info = CreateText(card.transform, hero.displayName + "  •  " + hero.role.ToString().ToUpperInvariant() + "  •  " + state + "\n" + hero.tagline + "  |  " + hero.abilitySummary, 14, TextAnchor.MiddleLeft);
-                info.rectTransform.anchorMin = new Vector2(0.04f, 0); info.rectTransform.anchorMax = new Vector2(0.76f, 1);
+                info.rectTransform.anchorMin = new Vector2(0.06f, 0); info.rectTransform.anchorMax = new Vector2(0.72f, 1);
                 info.rectTransform.offsetMin = new Vector2(8, 0); info.rectTransform.offsetMax = Vector2.zero;
-                Button select = CreateButton(card.transform, heroRoster.IsSelected(hero.id) ? "ACTIVE" : "SELECT", new Vector2(0.79f, 0.18f), new Vector2(0.97f, 0.82f));
+                Button select = CreateButton(card.transform, heroRoster.IsSelected(hero.id) ? "ACTIVE" : "SELECT", new Vector2(0.74f, 0.18f), new Vector2(0.97f, 0.82f));
                 select.interactable = !heroRoster.IsSelected(hero.id) && (hero.goldCost == 0 || shop.IsOwned("hero_" + hero.id));
                 select.onClick.AddListener(() => { heroRoster.Select(hero.id); ShowHeroes(); });
             }
         }
 
+        private void BuildHeroPreview(HeroDefinition hero)
+        {
+            Image previewPanel=CreateImage(content,"3D Hero Preview Panel",new Color(.035f,.05f,.095f,1f));
+            RectTransform panel=previewPanel.rectTransform; panel.anchorMin=new Vector2(.63f,.08f); panel.anchorMax=new Vector2(.97f,.91f); panel.offsetMin=Vector2.zero; panel.offsetMax=Vector2.zero;
+            GameObject imageObject=new GameObject("Hero 3D Render",typeof(RectTransform),typeof(RawImage)); imageObject.transform.SetParent(previewPanel.transform,false);
+            RawImage image=imageObject.GetComponent<RawImage>(); RectTransform imageRect=image.rectTransform; imageRect.anchorMin=new Vector2(.02f,.30f); imageRect.anchorMax=new Vector2(.98f,.98f); imageRect.offsetMin=Vector2.zero; imageRect.offsetMax=Vector2.zero;
+            if(previewTexture!=null){previewTexture.Release();Destroy(previewTexture);} previewTexture=new RenderTexture(512,512,16,RenderTextureFormat.ARGB32); previewTexture.name="Hero Preview Texture"; image.texture=previewTexture;
+            if(previewModel!=null) Destroy(previewModel); previewModel=HeroVisualFactory.Create(hero.id); previewModel.name="Hero Selection Preview"; previewModel.transform.position=new Vector3(1000f,0f,1000f); previewModel.transform.rotation=Quaternion.identity; SetLayerRecursively(previewModel,30);
+            if(heroPreviewCamera==null){
+                GameObject cameraObject=new GameObject("Hero Preview Camera"); heroPreviewCamera=cameraObject.AddComponent<Camera>(); heroPreviewCamera.clearFlags=CameraClearFlags.SolidColor; heroPreviewCamera.backgroundColor=new Color(.035f,.05f,.095f,1f); heroPreviewCamera.fieldOfView=32f; heroPreviewCamera.nearClipPlane=.1f; heroPreviewCamera.farClipPlane=20f; heroPreviewCamera.cullingMask=1<<30;
+                cameraObject.transform.position=new Vector3(1000f,1.35f,1005.5f); cameraObject.transform.LookAt(new Vector3(1000f,1.25f,1000f));
+                GameObject lightObject=new GameObject("Hero Preview Key Light"); Light previewLight=lightObject.AddComponent<Light>(); previewLight.type=LightType.Directional; previewLight.intensity=1.35f; lightObject.transform.rotation=Quaternion.Euler(35f,-25f,0f);
+            }
+            heroPreviewCamera.targetTexture=previewTexture;
+            Text name=CreateText(previewPanel.transform,hero.displayName.ToUpperInvariant(),22,TextAnchor.MiddleCenter); name.rectTransform.anchorMin=new Vector2(.03f,.20f); name.rectTransform.anchorMax=new Vector2(.97f,.30f); name.rectTransform.offsetMin=Vector2.zero; name.rectTransform.offsetMax=Vector2.zero;
+            Text role=CreateText(previewPanel.transform,hero.role.ToString().ToUpperInvariant(),13,TextAnchor.MiddleCenter); role.color=hero.accent; role.rectTransform.anchorMin=new Vector2(.03f,.14f); role.rectTransform.anchorMax=new Vector2(.97f,.21f); role.rectTransform.offsetMin=Vector2.zero; role.rectTransform.offsetMax=Vector2.zero;
+            Text abilities=CreateText(previewPanel.transform,hero.abilitySummary,12,TextAnchor.MiddleCenter); abilities.rectTransform.anchorMin=new Vector2(.04f,.02f); abilities.rectTransform.anchorMax=new Vector2(.96f,.14f); abilities.rectTransform.offsetMin=Vector2.zero; abilities.rectTransform.offsetMax=Vector2.zero;
+        }
+        private void LateUpdate(){if(previewModel!=null) previewModel.transform.Rotate(Vector3.up,22f*Time.unscaledDeltaTime,Space.World);}
+        private static void SetLayerRecursively(GameObject target,int layer){target.layer=layer;foreach(Transform child in target.transform) SetLayerRecursively(child.gameObject,layer);}
+        private void OnDestroy(){if(heroPreviewCamera!=null) Destroy(heroPreviewCamera.gameObject);if(previewModel!=null) Destroy(previewModel);if(previewTexture!=null){previewTexture.Release();Destroy(previewTexture);}}
         private void ShowShop()
         {
             ClearContent();
