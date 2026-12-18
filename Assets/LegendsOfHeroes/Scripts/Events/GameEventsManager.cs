@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using LegendsOfHeroes.Economy;
+using LegendsOfHeroes.Shop;
 
 namespace LegendsOfHeroes.Events
 {
