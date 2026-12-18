@@ -25,16 +25,10 @@ namespace LegendsOfHeroes.Heroes
             Part(root,"Hair Side R",new Vector3(.23f,2.08f,-.015f),new Vector3(.10f,.25f,.18f),dark);
             Part(root,"Eye L",new Vector3(-.105f,2.04f,.245f),new Vector3(.045f,.035f,.025f),dark);
             Part(root,"Eye R",new Vector3(.105f,2.04f,.245f),new Vector3(.045f,.035f,.025f),dark);
-            Part(root,"Arm L",new Vector3(-.48f,1.02f,0),new Vector3(.17f,.49f,.18f),cloth);
-            Part(root,"Arm R",new Vector3(.48f,1.02f,0),new Vector3(.17f,.49f,.18f),cloth);
-            Part(root,"Forearm L",new Vector3(-.49f,.72f,.015f),new Vector3(.19f,.23f,.19f),accent);
-            Part(root,"Forearm R",new Vector3(.49f,.72f,.015f),new Vector3(.19f,.23f,.19f),accent);
-            Part(root,"Glove L",new Vector3(-.49f,.53f,.02f),new Vector3(.19f,.15f,.19f),metal);
-            Part(root,"Glove R",new Vector3(.49f,.53f,.02f),new Vector3(.19f,.15f,.19f),metal);
-            Part(root,"Leg L",new Vector3(-.17f,.34f,0),new Vector3(.22f,.48f,.24f),cloth);
-            Part(root,"Leg R",new Vector3(.17f,.34f,0),new Vector3(.22f,.48f,.24f),cloth);
-            Part(root,"Boot L",new Vector3(-.17f,.09f,.08f),new Vector3(.24f,.15f,.34f),metal);
-            Part(root,"Boot R",new Vector3(.17f,.09f,.08f),new Vector3(.24f,.15f,.34f),metal);
+            Limb(root,"Arm L Pivot",new Vector3(-.43f,1.48f,0),cloth,accent,metal,.20f,.48f);
+            Limb(root,"Arm R Pivot",new Vector3(.43f,1.48f,0),cloth,accent,metal,.20f,.48f);
+            Limb(root,"Leg L Pivot",new Vector3(-.17f,.56f,0),cloth,cloth,metal,.23f,.48f);
+            Limb(root,"Leg R Pivot",new Vector3(.17f,.56f,0),cloth,cloth,metal,.23f,.48f);
             if(id=="nyx")
             {
                 Part(root,"Shadow Cloak",new Vector3(0,1.35f,-.30f),new Vector3(.52f,.78f,.12f),dark);
@@ -61,7 +55,25 @@ namespace LegendsOfHeroes.Heroes
                 Weapon(root,new Vector3(.62f,.82f,.10f),new Vector3(.62f,.45f,.10f),metal,accent);
                 if(id=="bram") Part(root,"Guardian Crest",new Vector3(0,1.57f,.29f),new Vector3(.22f,.22f,.07f),metal);
             }
+            root.AddComponent<HeroAnimationDriver>();
             return root;
+        }
+        private static void Limb(GameObject root,string name,Vector3 pivot,Color upper,Color lower,Color boot,float width,float length)
+        {
+            GameObject joint=new GameObject(name);
+            joint.transform.SetParent(root.transform,false);
+            joint.transform.localPosition=pivot;
+            Capsule(joint,"Upper limb",new Vector3(0,-length*.28f,0),new Vector3(width,length*.62f,width),upper);
+            Part(joint,"Joint",new Vector3(0,-length*.58f,0),new Vector3(width*.92f,width*.92f,width*.92f),lower);
+            Capsule(joint,"Lower limb",new Vector3(0,-length*.78f,.015f),new Vector3(width*.82f,length*.48f,width*.82f),lower);
+            Part(joint,"Boot",new Vector3(0,-length-.035f,.09f),new Vector3(width*1.15f,.15f,width*1.55f),boot);
+        }
+        private static void Capsule(GameObject root,string name,Vector3 pos,Vector3 scale,Color color)
+        {
+            GameObject part=GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            part.name=name;part.transform.SetParent(root.transform,false);part.transform.localPosition=pos;
+            part.transform.localScale=scale;
+            Object.Destroy(part.GetComponent<Collider>());SetMaterial(part,color);
         }
         private static void Weapon(GameObject root,Vector3 grip,Vector3 blade,Color bladeColor,Color guardColor)
         {
