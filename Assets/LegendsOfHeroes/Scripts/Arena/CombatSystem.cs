@@ -24,7 +24,7 @@ namespace LegendsOfHeroes.Arena
         {
             CancelInvoke(nameof(Respawn)); team=value; maxHealth=hp; health=hp;
             respawnOnDeath=canRespawn; destroyOnDeath=removeOnDeath;
-            HealthChanged?.Invoke(health,maxHealth);
+            HealthChanged?.Invoke(health,MaxHealth);
         }
         public void TakeDamage(float amount) { TakeDamage(amount, null); }
         public void TakeDamage(float amount, Combatant source)
@@ -49,6 +49,11 @@ namespace LegendsOfHeroes.Arena
                 if (destroyOnDeath) Destroy(gameObject, .15f);
                 else if (respawnOnDeath) Invoke(nameof(Respawn), 5f);
             }
+        }
+        public void ApplyEquipmentHealthDelta(float delta)
+        {
+            health = Mathf.Clamp(health + delta, 0f, MaxHealth);
+            HealthChanged?.Invoke(health,MaxHealth);
         }
         public void Heal(float amount)
         {
@@ -95,6 +100,18 @@ namespace LegendsOfHeroes.Arena
             if (slot==0) SkillOne(target);
             else if (slot==1) SkillTwo(target);
             else SkillUltimate(target);
+        }
+        private float EquipmentPhysicalBonus
+        {
+            get { MatchEquipmentSystem e=GetComponent<MatchEquipmentSystem>(); return e!=null?e.PhysicalAttackBonus:0f; }
+        }
+        private float EquipmentDamageBonus
+        {
+            get
+            {
+                MatchEquipmentSystem e=GetComponent<MatchEquipmentSystem>();
+                return e==null?0f:(heroId=="lyra"?e.MagicPowerBonus:e.PhysicalAttackBonus);
+            }
         }
         private float DamageMultiplier
         {
