@@ -19,7 +19,7 @@ namespace LegendsOfHeroes.Heroes
         public static string GetSkinName(string heroId, string skinId)
         {
             if (skinId == GetDefaultSkinId(heroId)) return "DEFAULT";
-            string[] tiers = { "celestial", "epic", "collector", "event" };
+            string[] tiers = { "celestial", "epic", "elite", "collector", "event" };
             foreach (string tier in tiers) if (skinId == GetSkinId(heroId, tier)) return tier.ToUpperInvariant();
             return "DEFAULT";
         }
@@ -27,7 +27,7 @@ namespace LegendsOfHeroes.Heroes
         public static bool IsValidSkinId(string heroId, string skinId)
         {
             return skinId == GetDefaultSkinId(heroId) || skinId == GetSkinId(heroId, "celestial") ||
-                skinId == GetSkinId(heroId, "epic") || skinId == GetSkinId(heroId, "collector") ||
+                skinId == GetSkinId(heroId, "epic") || skinId == GetSkinId(heroId, "elite") || skinId == GetSkinId(heroId, "collector") ||
                 skinId == GetSkinId(heroId, "event");
         }
 
@@ -64,6 +64,8 @@ namespace LegendsOfHeroes.Heroes
             {
                 case "celestial":
                     accent = new Color(.20f,.86f,.92f); cloth = new Color(.12f,.19f,.34f); metal = new Color(.72f,.91f,1f); cape = new Color(.07f,.30f,.40f); break;
+                case "elite":
+                    accent = new Color(.88f,.22f,.25f); cloth = new Color(.22f,.055f,.075f); metal = new Color(.78f,.72f,.68f); cape = new Color(.12f,.025f,.045f); break;
                 case "epic":
                     accent = new Color(.78f,.18f,.95f); cloth = new Color(.19f,.08f,.29f); metal = new Color(.83f,.58f,.96f); cape = new Color(.10f,.035f,.18f); break;
                 case "collector":
