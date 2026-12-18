@@ -77,6 +77,10 @@ namespace LegendsOfHeroes.Economy
                     Tickets = value; PlayerPrefs.SetInt(TicketsKey, Tickets); break;
                 case CurrencyType.HeroFragments:
                     HeroFragments = value; PlayerPrefs.SetInt(FragmentsKey, HeroFragments); break;
+                case CurrencyType.EventTokens:
+                    EventTokens = value; PlayerPrefs.SetInt(EventTokensKey, EventTokens); break;
+                case CurrencyType.CelestialCoins:
+                    CelestialCoins = value; PlayerPrefs.SetInt(CelestialCoinsKey, CelestialCoins); break;
                 default:
                     Diamonds = value; PlayerPrefs.SetInt(DiamondsKey, Diamonds); break;
             }
