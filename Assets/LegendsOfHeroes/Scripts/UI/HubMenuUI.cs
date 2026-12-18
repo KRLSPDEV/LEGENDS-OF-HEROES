@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using LegendsOfHeroes.Economy;
 using LegendsOfHeroes.Shop;
 using LegendsOfHeroes.Events;
@@ -95,6 +96,8 @@ namespace LegendsOfHeroes.UI
             AddLine("Welcome, Hero", 30, 90);
             AddLine("Your journey begins in the Arena.", 20, 35);
             AddLine("Choose SHOP to unlock heroes and cosmetics, or EVENTS to earn rewards.", 18, -15);
+            Button practice = CreateButton(content, "ENTER PRACTICE ARENA", new Vector2(0.05f, 0.14f), new Vector2(0.42f, 0.31f));
+            practice.onClick.AddListener(() => SceneManager.LoadScene("PracticeArena"));
         }
 
         private void ShowHeroes()
