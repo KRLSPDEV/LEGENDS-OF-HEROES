@@ -59,7 +59,7 @@ namespace LegendsOfHeroes.Arena
         {
             if (!IsAlive || amount <= 0f) return;
             health = Mathf.Min(MaxHealth,health+amount);
-            HealthChanged?.Invoke(health,maxHealth);
+            HealthChanged?.Invoke(health,MaxHealth);
         }
         private void Respawn() { health=maxHealth; HealthChanged?.Invoke(health,maxHealth); }
     }
