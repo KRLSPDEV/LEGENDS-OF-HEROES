@@ -1,0 +1,128 @@
+using UnityEngine;
+
+namespace LegendsOfHeroes.Arena
+{
+    public enum CombatTeam { Blue, Red }
+
+    public sealed class Combatant : MonoBehaviour
+    {
+        [SerializeField] private CombatTeam team;
+        [SerializeField] private float maxHealth = 1200f;
+        private float health;
+        public CombatTeam Team => team;
+        public float Health => health;
+        public float MaxHealth => maxHealth;
+        public bool IsAlive => health > 0f;
+        public System.Action<float,float> HealthChanged;
+        private void Awake() { health = maxHealth; }
+        public void Configure(CombatTeam value, float hp) { team=value; maxHealth=hp; health=hp; }
+        public void TakeDamage(float amount)
+        {
+            if (!IsAlive || amount <= 0f) return;
+            health = Mathf.Max(0f, health-amount);
+            HealthChanged?.Invoke(health,maxHealth);
+            if (health <= 0f) Invoke(nameof(Respawn), 5f);
+        }
+        public void Heal(float amount)
+        {
+            if (!IsAlive || amount <= 0f) return;
+            health = Mathf.Min(maxHealth,health+amount);
+            HealthChanged?.Invoke(health,maxHealth);
+        }
+        private void Respawn() { health=maxHealth; HealthChanged?.Invoke(health,maxHealth); }
+    }
+
+    [RequireComponent(typeof(Combatant))]
+    public sealed class HeroCombat : MonoBehaviour
+    {
+        [SerializeField] private float attackRange = 3.2f;
+        [SerializeField] private float attackDamage = 95f;
+        [SerializeField] private float attackCooldown = 0.85f;
+        private Combatant owner;
+        private float nextAttack;
+        private readonly float[] skillCooldowns = { 7f, 11f, 30f };
+        private readonly float[] nextSkills = new float[3];
+        private string heroId = "auren";
+        public string HeroId => heroId;
+        private void Awake() { owner=GetComponent<Combatant>(); }
+        public void Configure(string id) { heroId=string.IsNullOrEmpty(id)?"auren":id.ToLowerInvariant(); }
+        public void BasicAttack()
+        {
+            if (!owner.IsAlive || Time.time < nextAttack) return;
+            Combatant target=FindTarget(attackRange+0.6f);
+            if (target==null) return;
+            nextAttack=Time.time+attackCooldown;
+            Face(target.transform.position);
+            target.TakeDamage(attackDamage);
+            Debug.Log(heroId+" basic attack hit "+target.name);
+        }
+        public void UseSkill(int slot)
+        {
+            if (slot<0 || slot>2 || !owner.IsAlive || Time.time<nextSkills[slot]) return;
+            Combatant target=FindTarget(slot==0?5.5f:8f);
+            if (target==null) return;
+            nextSkills[slot]=Time.time+skillCooldowns[slot];
+            Face(target.transform.position);
+            if (slot==0) SkillOne(target);
+            else if (slot==1) SkillTwo(target);
+            else SkillUltimate(target);
+        }
+        private void SkillOne(Combatant target)
+        {
+            if (heroId=="nyx") { transform.position=Vector3.MoveTowards(transform.position,target.transform.position,2.4f); target.TakeDamage(210f); }
+            else if (heroId=="lyra") { target.TakeDamage(190f); }
+            else if (heroId=="bram") { owner.Heal(180f); target.TakeDamage(100f); }
+            else if (heroId=="kael") { target.TakeDamage(230f); }
+            else { transform.position=Vector3.MoveTowards(transform.position,target.transform.position,2f); target.TakeDamage(180f); }
+            SpawnPulse(transform.position, heroId=="lyra"?new Color(.25f,.75f,1f):new Color(.95f,.65f,.2f),1.4f);
+        }
+        private void SkillTwo(Combatant target)
+        {
+            float damage=heroId=="kael"?260f:heroId=="lyra"?240f:heroId=="nyx"?220f:heroId=="bram"?120f:200f;
+            foreach (Combatant enemy in EnemiesInRadius(target.transform.position,3.5f)) enemy.TakeDamage(damage);
+            if (heroId=="bram") owner.Heal(260f);
+            SpawnPulse(target.transform.position, new Color(.35f,.65f,1f),3.5f);
+        }
+        private void SkillUltimate(Combatant target)
+        {
+            float damage=heroId=="lyra"?520f:heroId=="nyx"?460f:heroId=="kael"?430f:heroId=="bram"?280f:390f;
+            foreach (Combatant enemy in EnemiesInRadius(target.transform.position,5f)) enemy.TakeDamage(damage);
+            if (heroId=="bram") owner.Heal(420f);
+            SpawnPulse(target.transform.position, new Color(.7f,.35f,1f),5f);
+        }
+        private Combatant FindTarget(float range)
+        {
+            Combatant best=null; float bestDistance=range;
+            foreach (Combatant c in FindObjectsOfType<Combatant>())
+            {
+                if (c==owner || c.Team==owner.Team || !c.IsAlive) continue;
+                float d=Vector3.Distance(transform.position,c.transform.position);
+                if (d<bestDistance) { best=c; bestDistance=d; }
+            }
+            return best;
+        }
+        private Combatant[] EnemiesInRadius(Vector3 center,float radius)
+        {
+            var all=FindObjectsOfType<Combatant>();
+            var list=new System.Collections.Generic.List<Combatant>();
+            foreach (Combatant c in all)
+                if (c!=owner && c.Team!=owner.Team && c.IsAlive && Vector3.Distance(center,c.transform.position)<=radius) list.Add(c);
+            return list.ToArray();
+        }
+        private void Face(Vector3 point)
+        {
+            Vector3 flat=point-transform.position; flat.y=0;
+            if(flat.sqrMagnitude>.01f) transform.rotation=Quaternion.LookRotation(flat);
+        }
+        private static void SpawnPulse(Vector3 pos,Color color,float radius)
+        {
+            GameObject fx=new GameObject("Ability Pulse");
+            fx.transform.position=pos+Vector3.up*.15f;
+            var line=fx.AddComponent<LineRenderer>();
+            line.useWorldSpace=false; line.loop=true; line.positionCount=48; line.startWidth=.07f; line.endWidth=.015f;
+            line.material=new Material(Shader.Find("Sprites/Default")); line.startColor=color; line.endColor=new Color(color.r,color.g,color.b,0);
+            for(int i=0;i<48;i++){float a=i*Mathf.PI*2/48;line.SetPosition(i,new Vector3(Mathf.Cos(a)*radius,0,Mathf.Sin(a)*radius));}
+            Object.Destroy(fx,.35f);
+        }
+    }
+}
