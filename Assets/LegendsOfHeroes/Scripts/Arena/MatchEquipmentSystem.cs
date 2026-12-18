@@ -23,7 +23,7 @@ namespace LegendsOfHeroes.Arena
     public sealed class MatchEquipmentSystem : MonoBehaviour
     {
         public const int SlotCount = 6;
-        private const float StartingGold = 600f;
+        private const float StartingGold = 2000f;
         private const float PassiveGoldPerSecond = 1.5f;
         private readonly string[] slots = new string[SlotCount];
         private readonly Dictionary<string, MatchEquipmentItem> catalog = new Dictionary<string, MatchEquipmentItem>();
@@ -103,6 +103,7 @@ namespace LegendsOfHeroes.Arena
 
         private void Recalculate()
         {
+            float previousHealthBonus=bonusHealth;
             bonusPhysical=bonusMagic=bonusDefense=bonusHealth=bonusAttackSpeed=bonusMoveSpeed=0f;
             foreach (string id in slots)
             {
@@ -117,6 +118,7 @@ namespace LegendsOfHeroes.Arena
                     case MatchEquipmentStat.MoveSpeed: bonusMoveSpeed += item.value; break;
                 }
             }
+            if(owner!=null) owner.ApplyEquipmentHealthDelta(bonusHealth-previousHealthBonus);
         }
 
         private void BuildCatalog()
