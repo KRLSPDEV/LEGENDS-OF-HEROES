@@ -61,7 +61,7 @@ namespace LegendsOfHeroes.Arena
             {
                 Text label=skillLabels[i]; if(label==null) continue;
                 float remaining=heroCombat.GetSkillCooldownRemaining(i);
-                label.text=remaining>0.05f ? (new[]{"SKILL 1","SKILL 2","ULTIMATE"}[i]+"\\n"+remaining.ToString("0.0")+"s") : new[]{"SKILL 1","SKILL 2","ULTIMATE"}[i];
+                label.text=remaining>0.05f ? (SkillNames[i]+"\n"+remaining.ToString("0.0")+"s") : SkillNames[i];
                 label.color=remaining>0.05f ? new Color(.72f,.78f,.88f) : Color.white;
             }
         }
