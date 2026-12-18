@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using LegendsOfHeroes.Economy;
 using LegendsOfHeroes.Shop;
 using LegendsOfHeroes.Events;
@@ -39,6 +40,11 @@ namespace LegendsOfHeroes.UI
 
         private void BuildCanvas()
         {
+            if (FindObjectOfType<EventSystem>() == null)
+            {
+                GameObject eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            }
+
             GameObject canvasObject = new GameObject("LEGENDS Hub Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             Canvas canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
