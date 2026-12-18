@@ -168,6 +168,8 @@ namespace LegendsOfHeroes.Arena
             HeroAnimationDriver animation=GetComponent<HeroAnimationDriver>(); if(animation!=null) animation.PlayAttack();
             HeroAbilityVFX.PlayBasicAttack(heroId,transform.position,target.transform.position);
             target.TakeDamage((attackDamage + EquipmentPhysicalBonus) * DamageMultiplier, owner);
+            SkinCombatFX skinFX = GetComponent<SkinCombatFX>();
+            if (skinFX != null) skinFX.PlayBasicAttackAccent(target.transform.position);
             Debug.Log(heroId+" basic attack hit "+target.name);
         }
         public void UseSkill(int slot)
