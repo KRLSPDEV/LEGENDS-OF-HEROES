@@ -9,6 +9,7 @@ namespace LegendsOfHeroes.Arena
         [SerializeField] private Transform spawnPoint;
         private void Start()
         {
+            if (FindObjectOfType<MOBAMatchObjectives>() == null) gameObject.AddComponent<MOBAMatchObjectives>();
             HeroRoster roster=HeroRoster.Instance;
             HeroDefinition hero=roster!=null?roster.Get(roster.SelectedHeroId):null;
             string heroId=hero!=null?hero.id:"auren";
