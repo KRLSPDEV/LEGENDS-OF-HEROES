@@ -50,7 +50,7 @@ namespace LegendsOfHeroes.Shop
         public bool GrantDrawCosmetic(string id)
         {
             ShopItem item = GetItem(id);
-            if (item == null || (item.kind != ShopItemKind.Emote && item.kind != ShopItemKind.RecallEffect)) return false;
+            if (item == null || (item.kind != ShopItemKind.Emote && item.kind != ShopItemKind.RecallEffect && !(item.kind == ShopItemKind.Skin && item.skinRarity == SkinRarity.Epic))) return false;
             if (IsOwned(id)) return false;
             PlayerPrefs.SetInt(OwnedPrefix + id, 1);
             PlayerPrefs.Save();
