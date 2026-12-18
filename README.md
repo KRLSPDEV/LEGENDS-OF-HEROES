@@ -72,3 +72,7 @@ Practice matches now spawn four minions per lane for each team every 25 seconds.
 ## Improved practice-match bot AI
 
 Offline 5v5 bots now receive separate lane destinations instead of all marching toward the same point. Bots acquire nearby enemies, prioritize heroes in local skirmishes, assist when an enemy threatens an allied structure, use skills more often during combat, and retreat toward their spawn area at low health. They recover health near home and rejoin the lane after recovering. This is prototype decision-making, not server-authoritative competitive AI; bot pathing, lane assignment, and combat balance still require Unity playtesting.
+
+## Live match minimap
+
+The practice-match HUD now draws a compact top-right minimap with the three lane routes, river, allied and enemy heroes, minions, defensive towers, team cores, and neutral jungle objectives. The selected player hero is highlighted in white. The minimap updates from live world positions and scales with screen width for landscape mobile layouts. Visual sizing and readability still need testing on actual Android aspect ratios.
