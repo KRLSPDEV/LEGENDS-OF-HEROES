@@ -10,6 +10,8 @@ namespace LegendsOfHeroes.Arena
         private Font font;
         private PracticeArenaController player;
         private RectTransform lookArea;
+        private readonly Text[] skillLabels = new Text[3];
+        private HeroCombat heroCombat;
         private void Start()
         {
             font=Resources.GetBuiltinResource<Font>("Arial.ttf");
@@ -34,20 +36,34 @@ namespace LegendsOfHeroes.Arena
             back.onClick.AddListener(()=>SceneManager.LoadScene("Lobby"));
             AddActionButton(canvas.transform,"ATTACK",.685f,()=>{FindPlayer();if(player!=null)player.BasicAttack();});
             string[] labels={"SKILL 1","SKILL 2","ULTIMATE"};
-            for(int i=0;i<3;i++){int slot=i;float x=.765f+i*.075f;AddActionButton(canvas.transform,labels[i],x,()=>{FindPlayer();if(player!=null)player.UseSkill(slot);});}
+            for(int i=0;i<3;i++){int slot=i;float x=.765f+i*.075f;skillLabels[i]=AddActionButton(canvas.transform,labels[i],x,()=>{FindPlayer();if(player!=null)player.UseSkill(slot);});}
         }
         private void Update()
         {
             FindPlayer();
+            if(heroCombat==null && player!=null) heroCombat=player.GetComponent<HeroCombat>();
+            UpdateSkillCooldownLabels();
             LookDragInput drag=lookArea!=null?lookArea.GetComponent<LookDragInput>():null;
             if(drag!=null && player!=null && drag.Consume(out Vector2 delta)) player.SetLookInput(delta);
         }
         private void FindPlayer(){if(player==null)player=FindObjectOfType<PracticeArenaController>();}
-        private void AddActionButton(Transform parent,string label,float x,UnityEngine.Events.UnityAction action)
+        private Text AddActionButton(Transform parent,string label,float x,UnityEngine.Events.UnityAction action)
         {
             Button b=MakeButton(parent,label); RectTransform rt=b.GetComponent<RectTransform>();
             rt.anchorMin=rt.anchorMax=new Vector2(x,.08f); rt.pivot=new Vector2(.5f,.5f); rt.sizeDelta=new Vector2(105,72);
             b.onClick.AddListener(action);
+            return b.GetComponentInChildren<Text>();
+        }
+        private void UpdateSkillCooldownLabels()
+        {
+            if(heroCombat==null) return;
+            for(int i=0;i<skillLabels.Length;i++)
+            {
+                Text label=skillLabels[i]; if(label==null) continue;
+                float remaining=heroCombat.GetSkillCooldownRemaining(i);
+                label.text=remaining>0.05f ? (new[]{"SKILL 1","SKILL 2","ULTIMATE"}[i]+"\\n"+remaining.ToString("0.0")+"s") : new[]{"SKILL 1","SKILL 2","ULTIMATE"}[i];
+                label.color=remaining>0.05f ? new Color(.72f,.78f,.88f) : Color.white;
+            }
         }
         private Image MakeImage(Transform parent,string name,Color color)
         {
