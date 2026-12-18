@@ -123,3 +123,8 @@ The hero showcase now previews the currently equipped skin. Each of the five ori
 ## Skin rarity tiers
 
 The skin system supports Default, Celestial, Epic, Collector, and Event tiers for all five current heroes. New original cosmetic themes include Solar Paladin / Void Dancer / Ironwood Colossus / Starweaver / Ember Ranger (Epic), Crown of Dawn / Empress of Silence / Verdant Monarch / Celestial Archivist / Golden Tempest (Collector), and Verdant Oath / Moonlit Bloom / Frostguard / Aurora Festival / Festival Firework (Event). Epic skins cost 2,600 Gold, Collector skins cost 10 Tickets, and Event skins cost 4 Tickets. The hero preview provides equip and unlock controls; the shop labels each skin rarity. These are procedural recolor-and-particle prototypes, not unique authored 3D meshes, bespoke animations, or finished premium skin assets. Currency, ownership, and event availability are local prototype data rather than server-managed live events.
+
+
+## Skin signature combat effects
+
+Equipped skins now add a matching cosmetic accent during play: a small colored impact burst on basic attacks, a larger expanding signature ring and particle burst when using skills, and a more noticeable elimination flourish when the player defeats an enemy. Epic effects use violet, Collector effects use gold, Event effects use emerald, and Celestial effects use cyan; default heroes use their individual hero accent colors. The effects are cosmetic and do not change hit detection, damage, cooldowns, or gameplay balance. Effects are short-lived and rate-limited to reduce clutter and mobile overhead. These are procedural Unity particle and line-renderer prototypes; visual tuning, pooling, sound design, and Android GPU profiling still require Unity testing.
