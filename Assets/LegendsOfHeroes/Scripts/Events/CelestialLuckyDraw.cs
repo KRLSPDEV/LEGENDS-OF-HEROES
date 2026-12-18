@@ -4,20 +4,51 @@ using LegendsOfHeroes.Shop;
 
 namespace LegendsOfHeroes.Events
 {
-    /// <summary>Local prototype celestial draw. Each draw costs 50 Diamonds and awards 1-10 Celestial Coins.</summary>
+    /// <summary>Local cosmetic lucky draw using demo Diamonds only.</summary>
     public sealed class CelestialLuckyDraw : MonoBehaviour
     {
         public const int DiamondCost = 50;
-        public const int MaxCoinsPerRoll = 10;
         public const int SkinCoinCost = 1500;
+        public const int DuplicateCompensation = 5;
 
-        public int Roll()
+        // Weighted 100-entry table: coin amounts and cosmetic drops.
+        private static readonly string[] RewardIds =
         {
-            if (PlayerWallet.Instance == null || !PlayerWallet.Instance.TrySpend(CurrencyType.Diamonds, DiamondCost))
-                return -1;
-            int coins = Random.Range(1, MaxCoinsPerRoll + 1);
-            PlayerWallet.Instance.Add(CurrencyType.CelestialCoins, coins);
-            return coins;
+            "coins_1","coins_3","coins_4","coins_5","coins_9","coins_10",
+            "emote_victory","emote_laugh","emote_mvp",
+            "recall_celestial","recall_starlight","recall_royal"
+        };
+        private static readonly int[] RewardWeights = {20,18,16,14,10,8,5,3,2,1,1,2};
+
+        public string Roll(ShopSystem shop)
+        {
+            if (shop == null || PlayerWallet.Instance == null ||
+                !PlayerWallet.Instance.TrySpend(CurrencyType.Diamonds, DiamondCost))
+                return "NOT ENOUGH DIAMONDS";
+
+            int total = 0;
+            for (int i = 0; i < RewardWeights.Length; i++) total += RewardWeights[i];
+            int ticket = Random.Range(0, total);
+            int selected = 0;
+            for (int i = 0; i < RewardWeights.Length; i++)
+            {
+                ticket -= RewardWeights[i];
+                if (ticket < 0) { selected = i; break; }
+            }
+
+            string reward = RewardIds[selected];
+            if (reward.StartsWith("coins_"))
+            {
+                int amount = int.Parse(reward.Substring(6));
+                PlayerWallet.Instance.Add(CurrencyType.CelestialCoins, amount);
+                return "YOU WON " + amount + " CELESTIAL COINS!";
+            }
+
+            if (shop.GrantDrawCosmetic(reward))
+                return "RARE DROP: " + shop.GetItem(reward).displayName + "!";
+
+            PlayerWallet.Instance.Add(CurrencyType.CelestialCoins, DuplicateCompensation);
+            return "DUPLICATE REWARD! CONVERTED TO " + DuplicateCompensation + " CELESTIAL COINS.";
         }
 
         public bool Redeem(string heroId, ShopSystem shop)
