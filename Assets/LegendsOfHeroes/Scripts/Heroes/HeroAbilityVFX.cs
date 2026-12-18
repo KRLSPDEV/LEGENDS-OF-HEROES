@@ -42,6 +42,43 @@ namespace LegendsOfHeroes.Heroes
             Object.Destroy(root,1.1f);
         }
 
+        public static void PlayBasicAttack(string heroId,Vector3 from,Vector3 to)
+        {
+            Color color=ColorFor(heroId);
+            if(heroId=="kael" || heroId=="lyra")
+            {
+                GameObject shot=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                shot.name=heroId=="kael"?"Arrow Energy Bolt":"Arcane Orb";
+                shot.transform.position=from+Vector3.up*.95f;
+                shot.transform.localScale=Vector3.one*(heroId=="kael"?.2f:.32f);
+                Collider collider=shot.GetComponent<Collider>(); if(collider!=null) Object.Destroy(collider);
+                Renderer renderer=shot.GetComponent<Renderer>();
+                Shader shader=Shader.Find("Standard");
+                if(shader!=null){Material material=new Material(shader);material.color=color;material.EnableKeyword("_EMISSION");material.SetColor("_EmissionColor",color*1.8f);renderer.material=material;}
+                HeroProjectileVisual mover=shot.AddComponent<HeroProjectileVisual>();
+                mover.Launch(to+Vector3.up*.8f,heroId=="kael"?17f:12f);
+            }
+            else
+            {
+                Vector3 direction=to-from; direction.y=0f;
+                if(direction.sqrMagnitude<.01f) direction=Vector3.forward;
+                direction.Normalize();
+                Vector3 side=Vector3.Cross(Vector3.up,direction).normalized;
+                GameObject slash=new GameObject("Melee Attack Arc");
+                slash.transform.position=from+Vector3.up*.95f+direction*.8f;
+                LineRenderer line=slash.AddComponent<LineRenderer>();
+                line.useWorldSpace=true; line.positionCount=7; line.startWidth=.16f; line.endWidth=.015f;
+                line.material=new Material(Shader.Find("Sprites/Default")); line.startColor=color; line.endColor=new Color(color.r,color.g,color.b,0f);
+                for(int i=0;i<7;i++)
+                {
+                    float t=i/6f; float angle=Mathf.Lerp(-1.1f,1.1f,t);
+                    Vector3 point=slash.transform.position+direction*Mathf.Cos(angle)*.75f+side*Mathf.Sin(angle)*.75f;
+                    line.SetPosition(i,point);
+                }
+                Object.Destroy(slash,.18f);
+            }
+        }
+
         private static Color ColorFor(string id)
         {
             switch((id??"").ToLowerInvariant())
@@ -82,6 +119,23 @@ namespace LegendsOfHeroes.Heroes
                 if(shader!=null){Material material=new Material(shader);material.color=color;renderer.material=material;}
                 Object.Destroy(pillar,.65f);
             }
+        }
+    }
+}
+
+namespace LegendsOfHeroes.Heroes
+{
+    public sealed class HeroProjectileVisual : MonoBehaviour
+    {
+        private Vector3 destination;
+        private float speed=12f;
+        private bool launched;
+        public void Launch(Vector3 target,float velocity){destination=target;speed=Mathf.Max(1f,velocity);launched=true;}
+        private void Update()
+        {
+            if(!launched)return;
+            transform.position=Vector3.MoveTowards(transform.position,destination,speed*Time.deltaTime);
+            if(Vector3.Distance(transform.position,destination)<.12f) Destroy(gameObject);
         }
     }
 }
