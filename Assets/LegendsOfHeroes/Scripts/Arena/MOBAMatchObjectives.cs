@@ -22,6 +22,8 @@ namespace LegendsOfHeroes.Arena
         [SerializeField] private float minionAttackRange = 2.1f;
         private readonly List<Lane> lanes = new List<Lane>();
         private float nextWave;
+        private bool matchEnded;
+        private string victoryText = string.Empty;
         private Material blueMat, redMat, stoneMat, goldMat;
         private Transform unitsRoot;
 
@@ -39,11 +41,26 @@ namespace LegendsOfHeroes.Arena
 
         private void Update()
         {
+            if (matchEnded) return;
             if (Time.time >= nextWave)
             {
                 SpawnWave();
                 nextWave = Time.time + waveInterval;
             }
+            foreach (Lane lane in lanes)
+            {
+                if (lane.BlueCore != null && !lane.BlueCore.IsAlive) { EndMatch("RED TEAM VICTORY"); return; }
+                if (lane.RedCore != null && !lane.RedCore.IsAlive) { EndMatch("BLUE TEAM VICTORY"); return; }
+            }
+        }
+
+        private void EndMatch(string result) { matchEnded=true; victoryText=result; Debug.Log("LEGENDS OF HEROES: " + result); }
+
+        private void OnGUI()
+        {
+            if (!matchEnded) return;
+            GUIStyle style = new GUIStyle(GUI.skin.label) { alignment=TextAnchor.MiddleCenter, fontSize=Mathf.Max(28,Screen.width/18), fontStyle=FontStyle.Bold, normal={textColor=Color.white} };
+            GUI.Label(new Rect(0,Screen.height*.36f,Screen.width,Screen.height*.2f),victoryText,style);
         }
 
         private void CreateLanes()
