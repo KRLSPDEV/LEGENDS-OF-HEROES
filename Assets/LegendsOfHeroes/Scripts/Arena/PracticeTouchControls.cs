@@ -30,8 +30,15 @@ namespace LegendsOfHeroes.Arena
             knob.rectTransform.anchorMin=knob.rectTransform.anchorMax=new Vector2(.5f,.5f);
             knob.rectTransform.pivot=new Vector2(.5f,.5f); knob.rectTransform.sizeDelta=new Vector2(78,78); stick.Initialize(knob.rectTransform);
             Image look=MakeImage(canvas.transform,"Camera Look Area",new Color(1,1,1,.001f));
-            lookArea=look.rectTransform; lookArea.anchorMin=new Vector2(.48f,.2f); lookArea.anchorMax=new Vector2(.98f,.88f);
+            lookArea=look.rectTransform; lookArea.anchorMin=new Vector2(.48f,.2f); lookArea.anchorMax=new Vector2(.70f,.88f);
             lookArea.offsetMin=lookArea.offsetMax=Vector2.zero; look.gameObject.AddComponent<LookDragInput>();
+            Image aimBase=MakeImage(canvas.transform,"Directional Aim Stick",new Color(.08f,.12f,.2f,.66f));
+            RectTransform aimRect=aimBase.rectTransform; aimRect.anchorMin=aimRect.anchorMax=new Vector2(.89f,.69f);
+            aimRect.pivot=new Vector2(.5f,.5f); aimRect.sizeDelta=new Vector2(142,142);
+            AimStickInput aimStick=aimBase.gameObject.AddComponent<AimStickInput>();
+            Image aimKnob=MakeImage(aimBase.transform,"Aim Stick Knob",new Color(.9f,.68f,.25f,.9f));
+            aimKnob.rectTransform.anchorMin=aimKnob.rectTransform.anchorMax=new Vector2(.5f,.5f);
+            aimKnob.rectTransform.pivot=new Vector2(.5f,.5f); aimKnob.rectTransform.sizeDelta=new Vector2(58,58); aimStick.Initialize(aimKnob.rectTransform);
             Button back=MakeButton(canvas.transform,"BACK TO HUB");
             RectTransform backRect=back.GetComponent<RectTransform>(); backRect.anchorMin=backRect.anchorMax=new Vector2(.03f,.93f);
             backRect.pivot=new Vector2(0,.5f); backRect.sizeDelta=new Vector2(190,54);
@@ -96,6 +103,20 @@ namespace LegendsOfHeroes.Arena
                 if(controller==null)controller=FindObjectOfType<PracticeArenaController>();if(controller!=null)controller.SetMoveInput(value);
             }
             public void OnPointerUp(PointerEventData e){if(knob!=null)knob.anchoredPosition=Vector2.zero;if(controller==null)controller=FindObjectOfType<PracticeArenaController>();if(controller!=null)controller.ResetMoveInput();}
+        }
+        private sealed class AimStickInput:MonoBehaviour,IPointerDownHandler,IDragHandler,IPointerUpHandler
+        {
+            private RectTransform root,knob; private PracticeArenaController controller; private const float Radius=48f;
+            public void Initialize(RectTransform value){root=(RectTransform)transform;knob=value;}
+            public void OnPointerDown(PointerEventData e)=>OnDrag(e);
+            public void OnDrag(PointerEventData e)
+            {
+                if(knob==null || !RectTransformUtility.ScreenPointToLocalPointInRectangle(root,e.position,e.pressEventCamera,out Vector2 local)) return;
+                Vector2 value=Vector2.ClampMagnitude(local/Radius,1f); knob.anchoredPosition=value*Radius;
+                if(controller==null) controller=FindObjectOfType<PracticeArenaController>();
+                if(controller!=null) controller.SetAimInput(value);
+            }
+            public void OnPointerUp(PointerEventData e){if(knob!=null) knob.anchoredPosition=Vector2.zero;}
         }
         private sealed class LookDragInput:MonoBehaviour,IPointerDownHandler,IDragHandler,IPointerUpHandler
         {
