@@ -27,6 +27,8 @@ namespace LegendsOfHeroes.UI
         private GameObject previewModel;
         private RenderTexture previewTexture;
         private GameObject previewLightObject;
+        private string previewHeroId = "auren";
+        private int roleFilter = -1;
 
         private void Awake()
         {
@@ -108,30 +110,52 @@ namespace LegendsOfHeroes.UI
         {
             ClearContent();
             SetHeader();
-            AddLine("CHOOSE YOUR HERO", 26, 42);
-            AddLine("Select a hero to view their 3D showcase.", 15, 82);
+            AddLine("CHOOSE YOUR HERO", 26, 35);
+            AddLine("Filter by role • preview any hero • select heroes you own.", 14, 76);
+            string[] filters = { "ALL", "VANGUARD", "ASSASSIN", "GUARDIAN", "MAGE", "MARKSMAN" };
+            for (int i = 0; i < filters.Length; i++)
+            {
+                int filterIndex = i - 1;
+                Button filterButton = CreateButton(content, filters[i], Vector2.zero, Vector2.zero);
+                RectTransform filterRect = filterButton.GetComponent<RectTransform>();
+                filterRect.anchorMin = filterRect.anchorMax = new Vector2(.035f + i * .097f, 1f);
+                filterRect.pivot = new Vector2(0f, 1f);
+                filterRect.anchoredPosition = new Vector2(0f, -105f);
+                filterRect.sizeDelta = new Vector2(105f, 38f);
+                filterButton.GetComponent<Image>().color = roleFilter == filterIndex ? new Color(.30f,.43f,.68f,1f) : new Color(.12f,.17f,.28f,1f);
+                filterButton.onClick.AddListener(() => { roleFilter = filterIndex; ShowHeroes(); });
+            }
+
             HeroDefinition[] roster = heroRoster.Heroes;
-            HeroDefinition selectedHero = heroRoster.Get(heroRoster.SelectedHeroId);
-            if (selectedHero != null) BuildHeroPreview(selectedHero);
+            HeroDefinition previewHero = heroRoster.Get(previewHeroId);
+            if (previewHero == null) previewHero = heroRoster.Get(heroRoster.SelectedHeroId);
+            if (previewHero != null) BuildHeroPreview(previewHero);
+
+            int visibleIndex = 0;
             for (int i = 0; i < roster.Length; i++)
             {
                 HeroDefinition hero = roster[i];
-                int y = 128 + i * 88;
+                if (roleFilter >= 0 && (int)hero.role != roleFilter) continue;
+                int y = 158 + visibleIndex * 82;
+                visibleIndex++;
                 Image card = CreateImage(content, "Hero Card " + hero.displayName, new Color(0.11f, 0.14f, 0.23f, 1f));
                 RectTransform cardRt = card.rectTransform;
                 cardRt.anchorMin = new Vector2(0.035f, 1f); cardRt.anchorMax = new Vector2(0.60f, 1f);
-                cardRt.pivot = new Vector2(0.5f, 1f); cardRt.anchoredPosition = new Vector2(0, -y); cardRt.sizeDelta = new Vector2(0, 76);
+                cardRt.pivot = new Vector2(0.5f, 1f); cardRt.anchoredPosition = new Vector2(0, -y); cardRt.sizeDelta = new Vector2(0, 72);
                 Image accent = CreateImage(card.transform, "Role Accent", hero.accent);
                 accent.rectTransform.anchorMin = new Vector2(0, 0); accent.rectTransform.anchorMax = new Vector2(0, 1);
                 accent.rectTransform.sizeDelta = new Vector2(7, 0); accent.rectTransform.anchoredPosition = Vector2.zero;
-                string state = heroRoster.IsSelected(hero.id) ? "SELECTED" : (hero.goldCost == 0 ? "FREE" : hero.goldCost + " GOLD");
-                Text info = CreateText(card.transform, hero.displayName + "  •  " + hero.role.ToString().ToUpperInvariant() + "  •  " + state + "\n" + hero.tagline + "  |  " + hero.abilitySummary, 14, TextAnchor.MiddleLeft);
-                info.rectTransform.anchorMin = new Vector2(0.06f, 0); info.rectTransform.anchorMax = new Vector2(0.72f, 1);
+                string state = heroRoster.IsSelected(hero.id) ? "ACTIVE" : (hero.goldCost == 0 ? "FREE" : hero.goldCost + " GOLD");
+                Text info = CreateText(card.transform, hero.displayName + "  •  " + hero.role.ToString().ToUpperInvariant() + "  •  " + state + "\n" + hero.tagline, 13, TextAnchor.MiddleLeft);
+                info.rectTransform.anchorMin = new Vector2(0.035f, 0); info.rectTransform.anchorMax = new Vector2(0.65f, 1);
                 info.rectTransform.offsetMin = new Vector2(8, 0); info.rectTransform.offsetMax = Vector2.zero;
-                Button select = CreateButton(card.transform, heroRoster.IsSelected(hero.id) ? "ACTIVE" : "SELECT", new Vector2(0.74f, 0.18f), new Vector2(0.97f, 0.82f));
+                Button view = CreateButton(card.transform, "VIEW", new Vector2(.66f,.18f), new Vector2(.81f,.82f));
+                view.onClick.AddListener(() => { previewHeroId = hero.id; ShowHeroes(); });
+                Button select = CreateButton(card.transform, heroRoster.IsSelected(hero.id) ? "ACTIVE" : "SELECT", new Vector2(.82f,.18f), new Vector2(.99f,.82f));
                 select.interactable = !heroRoster.IsSelected(hero.id) && (hero.goldCost == 0 || shop.IsOwned("hero_" + hero.id));
-                select.onClick.AddListener(() => { heroRoster.Select(hero.id); ShowHeroes(); });
+                select.onClick.AddListener(() => { heroRoster.Select(hero.id); previewHeroId = hero.id; ShowHeroes(); });
             }
+            if (visibleIndex == 0) AddLine("No heroes in this role yet.", 16, 190);
         }
 
         private void BuildHeroPreview(HeroDefinition hero)
@@ -151,8 +175,20 @@ namespace LegendsOfHeroes.UI
             heroPreviewCamera.enabled=true;
             Text name=CreateText(previewPanel.transform,hero.displayName.ToUpperInvariant(),22,TextAnchor.MiddleCenter); name.rectTransform.anchorMin=new Vector2(.03f,.20f); name.rectTransform.anchorMax=new Vector2(.97f,.30f); name.rectTransform.offsetMin=Vector2.zero; name.rectTransform.offsetMax=Vector2.zero;
             Text role=CreateText(previewPanel.transform,hero.role.ToString().ToUpperInvariant(),13,TextAnchor.MiddleCenter); role.color=hero.accent; role.rectTransform.anchorMin=new Vector2(.03f,.14f); role.rectTransform.anchorMax=new Vector2(.97f,.21f); role.rectTransform.offsetMin=Vector2.zero; role.rectTransform.offsetMax=Vector2.zero;
-            Text abilities=CreateText(previewPanel.transform,hero.abilitySummary,12,TextAnchor.MiddleCenter); abilities.rectTransform.anchorMin=new Vector2(.04f,.02f); abilities.rectTransform.anchorMax=new Vector2(.96f,.14f); abilities.rectTransform.offsetMin=Vector2.zero; abilities.rectTransform.offsetMax=Vector2.zero;
+            Text abilities=CreateText(previewPanel.transform,GetAbilityDetails(hero.id),11,TextAnchor.MiddleCenter); abilities.rectTransform.anchorMin=new Vector2(.04f,.015f); abilities.rectTransform.anchorMax=new Vector2(.96f,.14f); abilities.rectTransform.offsetMin=Vector2.zero; abilities.rectTransform.offsetMax=Vector2.zero;
         }
+        private static string GetAbilityDetails(string id)
+        {
+            switch ((id ?? "").ToLowerInvariant())
+            {
+                case "nyx": return "VEIL STEP • Dash toward a target and strike.\nRIFT MARK • Damage enemies around the marked target.\nNIGHTFALL • Heavy area burst around the target.";
+                case "bram": return "BULWARK • Strike a target and restore health.\nGROUNDING ROAR • Damage nearby enemies and heal.\nSANCTUARY • Large burst that also restores health.";
+                case "lyra": return "ARC SPARK • Launch an arcane strike at range.\nASTRAL FIELD • Damage enemies in an area.\nCOMET RAIN • Powerful large-area magic burst.";
+                case "kael": return "QUICKDRAW • Fire a focused ranged strike.\nPINPOINT • Damage enemies around the target.\nSTORM VOLLEY • Powerful area volley.";
+                default: return "IRON RUSH • Dash into a target and strike.\nAEGIS PULSE • Damage enemies around the target.\nLAST STAND • Powerful area strike.";
+            }
+        }
+
         private void LateUpdate(){if(previewModel!=null) previewModel.transform.Rotate(Vector3.up,22f*Time.unscaledDeltaTime,Space.World);}
         private static void SetLayerRecursively(GameObject target,int layer){target.layer=layer;foreach(Transform child in target.transform) SetLayerRecursively(child.gameObject,layer);}
         private void OnDestroy(){if(heroPreviewCamera!=null) Destroy(heroPreviewCamera.gameObject);if(previewLightObject!=null) Destroy(previewLightObject);if(previewModel!=null) Destroy(previewModel);if(previewTexture!=null){previewTexture.Release();Destroy(previewTexture);}}
