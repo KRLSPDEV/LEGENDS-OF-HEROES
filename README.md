@@ -125,6 +125,15 @@ The hero showcase now previews the currently equipped skin. Each of the five ori
 The skin system supports Default, Celestial, Epic, Collector, and Event tiers for all five current heroes. Epic skins cost 599 Diamonds. Collector and Event skins are reserved for limited-time event rewards and are not directly purchasable. No event-token grind or event-progression track is included. Celestial skins are never sold and unlock only after reaching hero mastery level 10. The hub shop uses Diamonds for heroes and Epic cosmetics; match-only equipment gold remains separate. These are procedural recolor-and-particle prototypes, not unique authored 3D meshes or bespoke animations. Currency, ownership, event progress, and mastery are local prototype data, not server-managed live services.
 
 
+## Skin tiers
+
+- **Elite**: 299 Diamonds per hero; available directly in the Shop and never included in the lucky draw.
+- **Epic**: 599 Diamonds per hero; available in the Shop and also remains a very rare lucky-draw reward (0.3% per hero).
+- **Collector** and **Event**: reserved for event-exclusive unlock paths.
+- **Celestial**: redeemable for 1,500 Celestial Coins.
+
+Elite skins have their own visual palette and can be equipped from the hero preview. All skin ownership is currently stored locally on the device.
+
 ## Celestial lucky draw
 
 Each roll costs 50 demo Diamonds and randomly awards one reward:
