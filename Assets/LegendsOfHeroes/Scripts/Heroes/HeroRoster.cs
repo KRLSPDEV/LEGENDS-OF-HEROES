@@ -31,8 +31,12 @@ namespace LegendsOfHeroes.Heroes
         {
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
-            DontDestroyOnLoad(gameObject);
             if (heroes == null || heroes.Length == 0) BuildDefaultRoster();
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
         }
 
         private void BuildDefaultRoster()
