@@ -22,6 +22,7 @@ namespace LegendsOfHeroes.Arena
         [SerializeField] private float minionAttackRange = 2.1f;
         private readonly List<Lane> lanes = new List<Lane>();
         private float nextWave;
+        private int waveNumber;
         private bool matchEnded;
         private string victoryText = string.Empty;
         private Material blueMat, redMat, stoneMat, goldMat;
@@ -115,6 +116,7 @@ namespace LegendsOfHeroes.Arena
 
         private void SpawnWave()
         {
+            waveNumber++;
             foreach (Lane lane in lanes)
             {
                 SpawnSide(lane, CombatTeam.Blue);
@@ -124,22 +126,28 @@ namespace LegendsOfHeroes.Arena
 
         private void SpawnSide(Lane lane, CombatTeam team)
         {
-            for (int i=0;i<4;i++)
+            // Four standard minions per wave; every third wave adds a siege minion.
+            int count = waveNumber % 3 == 0 ? 5 : 4;
+            float scaling = 1f + Mathf.Min(0.65f, (waveNumber - 1) * 0.035f);
+            for (int i=0;i<count;i++)
             {
+                bool siege = i == 4;
+                bool ranged = i == 3 && !siege;
                 Vector3 start = team==CombatTeam.Blue ? lane.BlueToRed[0] : lane.BlueToRed[lane.BlueToRed.Length-1];
                 Vector3 toward = team==CombatTeam.Blue ? lane.BlueToRed[1] : lane.BlueToRed[lane.BlueToRed.Length-2];
-                Vector3 side = Vector3.Cross(Vector3.up,(toward-start).normalized) * ((i%2==0)?-.8f:.8f);
+                Vector3 side = Vector3.Cross(Vector3.up,(toward-start).normalized) * ((i%3)-1)*.8f;
                 Vector3 pos = start + side + Vector3.up*.15f;
-                GameObject go = GameObject.CreatePrimitive(i==3?PrimitiveType.Sphere:PrimitiveType.Capsule);
-                go.name = lane.Name + (team==CombatTeam.Blue?" Blue":" Red") + (i==3?" Ranged Minion":" Melee Minion");
+                GameObject go = GameObject.CreatePrimitive((ranged || siege)?PrimitiveType.Sphere:PrimitiveType.Capsule);
+                go.name = lane.Name + (team==CombatTeam.Blue?" Blue":" Red") + (siege?" Siege Minion":ranged?" Ranged Minion":" Melee Minion");
                 go.transform.SetParent(unitsRoot);
                 go.transform.position = pos;
-                go.transform.localScale = i==3?new Vector3(.75f,.85f,.75f):new Vector3(.65f,.9f,.65f);
+                go.transform.localScale = siege?new Vector3(1.15f,1.25f,1.15f):ranged?new Vector3(.75f,.85f,.75f):new Vector3(.65f,.9f,.65f);
                 go.GetComponent<Renderer>().material = team==CombatTeam.Blue?blueMat:redMat;
                 Combatant stats = go.AddComponent<Combatant>();
-                stats.Configure(team, i==3?520f:680f, false, true);
+                float baseHealth = siege?1250f:ranged?520f:680f;
+                stats.Configure(team, baseHealth*scaling, false, true);
                 MOBAMinion minion = go.AddComponent<MOBAMinion>();
-                minion.Initialize(lane, team, lane.BlueToRed, minionSpeed, minionAttackRange, i==3);
+                minion.Initialize(lane, team, lane.BlueToRed, minionSpeed*(siege?.82f:1f), minionAttackRange, ranged, siege, scaling);
             }
         }
 
@@ -224,12 +232,14 @@ namespace LegendsOfHeroes.Arena
         private int pathIndex;
         private float speed,range,nextAttack;
         private bool ranged;
+        private bool siege;
+        private float damageScale = 1f;
         private CombatTeam Team;
-        public void Initialize(object lane,CombatTeam team,Vector3[] lanePath,float moveSpeed,float attackRange,bool isRanged)
+        public void Initialize(object lane,CombatTeam team,Vector3[] lanePath,float moveSpeed,float attackRange,bool isRanged,bool isSiege,float scaling)
         {
             match=FindObjectOfType<MOBAMatchObjectives>();stats=GetComponent<Combatant>();Team=team;
             path=(Vector3[])lanePath.Clone();if(team==CombatTeam.Red)System.Array.Reverse(path);
-            speed=moveSpeed;range=attackRange;ranged=isRanged;pathIndex=1;
+            speed=moveSpeed;range=attackRange;ranged=isRanged;siege=isSiege;damageScale=scaling;pathIndex=1;
         }
         private void Update()
         {
@@ -239,7 +249,12 @@ namespace LegendsOfHeroes.Arena
             {
                 Vector3 look=target.transform.position-transform.position;look.y=0;
                 if(look.sqrMagnitude>.01f)transform.rotation=Quaternion.LookRotation(look);
-                if(Time.time>=nextAttack){target.TakeDamage(ranged?75f:95f);nextAttack=Time.time+(ranged?1.45f:1.05f);}
+                if(Time.time>=nextAttack)
+                {
+                    float baseDamage = siege?185f:ranged?75f:95f;
+                    target.TakeDamage(baseDamage*damageScale);
+                    nextAttack=Time.time+(siege?1.6f:ranged?1.45f:1.05f);
+                }
                 return;
             }
             if(pathIndex>=path.Length)return;
