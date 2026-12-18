@@ -26,13 +26,26 @@ namespace LegendsOfHeroes.Arena
             respawnOnDeath=canRespawn; destroyOnDeath=removeOnDeath;
             HealthChanged?.Invoke(health,maxHealth);
         }
-        public void TakeDamage(float amount)
+        public void TakeDamage(float amount) { TakeDamage(amount, null); }
+        public void TakeDamage(float amount, Combatant source)
         {
             if (!IsAlive || amount <= 0f) return;
-            health = Mathf.Max(0f, health-amount);
-            HealthChanged?.Invoke(health,maxHealth);
+            float reduced = amount * (100f / (100f + Mathf.Max(0f, EquipmentDefense)));
+            health = Mathf.Max(0f, health-reduced);
+            HealthChanged?.Invoke(health,MaxHealth);
             if (health <= 0f)
             {
+                if (source != null && source.Team != team)
+                {
+                    MatchEquipmentSystem wallet = source.GetComponent<MatchEquipmentSystem>();
+                    if (wallet != null)
+                    {
+                        int reward = GetComponent<MOBAMinion>() != null ? 35 :
+                            GetComponent<HeroCombat>() != null ? 120 :
+                            GetComponent<MOBAStructure>() != null ? 100 : 0;
+                        wallet.AwardGold(reward);
+                    }
+                }
                 if (destroyOnDeath) Destroy(gameObject, .15f);
                 else if (respawnOnDeath) Invoke(nameof(Respawn), 5f);
             }
@@ -110,7 +123,7 @@ namespace LegendsOfHeroes.Arena
         private void SkillUltimate(Combatant target)
         {
             float damage=heroId=="lyra"?520f:heroId=="nyx"?460f:heroId=="kael"?430f:heroId=="bram"?280f:390f;
-            foreach (Combatant enemy in EnemiesInRadius(target.transform.position,5f)) enemy.TakeDamage(damage*DamageMultiplier);
+            foreach (Combatant enemy in EnemiesInRadius(target.transform.position,5f)) enemy.TakeDamage((damage+EquipmentDamageBonus)*DamageMultiplier,owner);
             if (heroId=="bram") owner.Heal(420f);
             SpawnPulse(target.transform.position, new Color(.7f,.35f,1f),5f);
         }
