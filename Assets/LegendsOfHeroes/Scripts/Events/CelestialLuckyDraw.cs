@@ -16,9 +16,10 @@ namespace LegendsOfHeroes.Events
         {
             "coins_1","coins_3","coins_4","coins_5","coins_9","coins_10",
             "emote_victory","emote_laugh","emote_mvp",
-            "recall_celestial","recall_starlight","recall_royal"
+            "recall_celestial","recall_starlight","recall_royal",
+            "skin_auren_epic","skin_nyx_epic","skin_bram_epic","skin_lyra_epic","skin_kael_epic"
         };
-        private static readonly int[] RewardWeights = {20,18,16,14,10,8,5,3,2,1,1,2};
+        private static readonly int[] RewardWeights = {17,16,14,12,8,6,4,2,1,1,1,1,4,3,3,3,3};
 
         public string Roll(ShopSystem shop)
         {
