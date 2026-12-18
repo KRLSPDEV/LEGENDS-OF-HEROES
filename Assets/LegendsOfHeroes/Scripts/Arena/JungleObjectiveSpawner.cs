@@ -110,7 +110,18 @@ namespace LegendsOfHeroes.Arena
             if(stats==null)return;
             if(!stats.IsAlive)
             {
-                if(wasAlive){wasAlive=false;respawnAt=Time.time+respawnDelay;target=null;}
+                if(wasAlive)
+                {
+                    wasAlive=false; respawnAt=Time.time+respawnDelay; target=null;
+                    Combatant nearestHero=null; float nearest=14f;
+                    foreach(Combatant candidate in FindObjectsOfType<Combatant>())
+                    {
+                        if(candidate.Team==CombatTeam.Neutral || !candidate.IsAlive || candidate.GetComponent<HeroCombat>()==null) continue;
+                        float distance=Vector3.Distance(transform.position,candidate.transform.position);
+                        if(distance<nearest){nearest=distance;nearestHero=candidate;}
+                    }
+                    if(nearestHero!=null) MOBAMatchRewards.AwardNearbyTeam(transform.position,nearestHero.Team,monsterName);
+                }
                 if(Time.time>=respawnAt){transform.position=home;stats.Configure(CombatTeam.Neutral,maxHealth,false,false);wasAlive=true;}
                 return;
             }
