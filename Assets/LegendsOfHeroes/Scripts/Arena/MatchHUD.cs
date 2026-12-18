@@ -65,6 +65,22 @@ namespace LegendsOfHeroes.Arena
             if (wallet != null)
                 GUI.Box(new Rect(12f, 12f, 126f * scale, 35f * scale), "GOLD  " + wallet.Gold);
 
+            HeroProgression progression = FindObjectOfType<HeroProgression>();
+            if (progression != null)
+            {
+                float x = 12f, y = 55f * scale, w = 176f * scale, h = 48f * scale;
+                GUI.Box(new Rect(x, y, w, h), GUIContent.none);
+                GUI.Label(new Rect(x + 5f, y + 2f, w - 10f, 19f * scale),
+                    "LEVEL " + progression.Level + (progression.Level >= HeroProgression.MaxLevel ? "  MAX" : "  XP " + progression.Experience + "/" + progression.ExperienceToNext), small);
+                if (progression.ExperienceToNext > 0)
+                {
+                    Rect track = new Rect(x + 9f, y + 26f * scale, w - 18f, 9f * scale);
+                    GUI.Box(track, GUIContent.none);
+                    float fill = Mathf.Clamp01((float)progression.Experience / progression.ExperienceToNext);
+                    GUI.DrawTexture(new Rect(track.x + 1f, track.y + 1f, (track.width - 2f) * fill, track.height - 2f), Texture2D.whiteTexture);
+                }
+            }
+
             if (!finished) return;
             GUI.Box(new Rect(0, Screen.height * .27f, Screen.width, Screen.height * .42f), GUIContent.none);
             GUI.Label(new Rect(0, Screen.height * .33f, Screen.width, 55f * scale), result, heading);
