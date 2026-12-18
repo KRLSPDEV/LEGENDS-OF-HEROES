@@ -21,7 +21,10 @@ Original 3D mobile MOBA made with Unity and C#.
 - Neutral jungle camps, Azure/Crimson Sentinel camps, Turtle and Lord bosses with aggro, attacks and respawn timers
 - Sentinel and Turtle objective rewards: temporary team-wide damage and movement buffs
 - Defeating Lord spawns an allied Lord unit that advances down the lane and pressures opposing units
-- Offline 5v5 practice roster: player plus four allied bots against five enemy bots, with basic target selection, movement, attacks and skill use\n- Jungle objective rewards: Sentinel damage/movement buffs and Turtle team-wide temporary combat buff; rewards go to the nearest living hero's team when an objective is defeated\n- Lord lane-pressure prototype that advances along a configured lane path and damages nearby opposing units/structures\n- Offline 5v5 practice roster: player plus four allied bots against five enemy bots, with basic lane movement, target acquisition, attacks and ability use
+- Offline 5v5 practice roster: player plus four allied bots against five enemy bots, with basic target selection, movement, attacks and skill use
+- Jungle objective rewards: Sentinel damage/movement buffs and Turtle team-wide temporary combat buff; rewards go to the nearest living hero's team when an objective is defeated
+- Lord lane-pressure prototype that advances along a configured lane path and damages nearby opposing units/structures
+- Offline 5v5 practice roster: player plus four allied bots against five enemy bots, with basic lane movement, target acquisition, attacks and ability use
 - Minion movement along lane waypoints, automatic minion combat, turret health and core health
 - Cooldowns for basic attacks and skills
 - Runtime smooth-shape hero visual fallback (rounded forms, no cube/block character primitives); authored prefabs can replace these
