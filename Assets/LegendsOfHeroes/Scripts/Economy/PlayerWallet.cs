@@ -3,18 +3,20 @@ using UnityEngine;
 
 namespace LegendsOfHeroes.Economy
 {
-    public enum CurrencyType { Gold, Tickets, HeroFragments }
+    public enum CurrencyType { Diamonds, Gold, Tickets, HeroFragments }
 
-    /// <summary>Local prototype wallet. Production balances must be server-authoritative.</summary>
+    /// <summary>Local demo wallet. Diamonds are the hub/shop premium currency; match gold is separate.</summary>
     public sealed class PlayerWallet : MonoBehaviour
     {
         public static PlayerWallet Instance { get; private set; }
-
-        private const string GoldKey = "LOH_GOLD";
+        private const string DiamondsKey = "LOH_DIAMONDS";
+        private const string LegacyGoldKey = "LOH_GOLD";
         private const string TicketsKey = "LOH_TICKETS";
         private const string FragmentsKey = "LOH_FRAGMENTS";
 
-        public int Gold { get; private set; }
+        public int Diamonds { get; private set; }
+        [Obsolete("Use Diamonds. Match equipment gold is a separate match-only currency.")]
+        public int Gold => Diamonds;
         public int Tickets { get; private set; }
         public int HeroFragments { get; private set; }
         public event Action<CurrencyType, int> BalanceChanged;
@@ -24,9 +26,15 @@ namespace LegendsOfHeroes.Economy
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
-            Gold = PlayerPrefs.GetInt(GoldKey, 2500);
+            if (PlayerPrefs.HasKey(DiamondsKey)) Diamonds = PlayerPrefs.GetInt(DiamondsKey, 0);
+            else
+            {
+                Diamonds = PlayerPrefs.GetInt(LegacyGoldKey, 2500);
+                PlayerPrefs.SetInt(DiamondsKey, Diamonds);
+            }
             Tickets = PlayerPrefs.GetInt(TicketsKey, 5);
             HeroFragments = PlayerPrefs.GetInt(FragmentsKey, 0);
+            PlayerPrefs.Save();
         }
 
         public int GetBalance(CurrencyType type)
@@ -35,7 +43,7 @@ namespace LegendsOfHeroes.Economy
             {
                 case CurrencyType.Tickets: return Tickets;
                 case CurrencyType.HeroFragments: return HeroFragments;
-                default: return Gold;
+                default: return Diamonds;
             }
         }
 
@@ -62,10 +70,10 @@ namespace LegendsOfHeroes.Economy
                 case CurrencyType.HeroFragments:
                     HeroFragments = value; PlayerPrefs.SetInt(FragmentsKey, HeroFragments); break;
                 default:
-                    Gold = value; PlayerPrefs.SetInt(GoldKey, Gold); break;
+                    Diamonds = value; PlayerPrefs.SetInt(DiamondsKey, Diamonds); break;
             }
             PlayerPrefs.Save();
-            BalanceChanged?.Invoke(type, value);
+            BalanceChanged?.Invoke(type == CurrencyType.Gold ? CurrencyType.Diamonds : type, value);
         }
     }
 }
