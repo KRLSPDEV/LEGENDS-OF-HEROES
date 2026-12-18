@@ -26,6 +26,13 @@ namespace LegendsOfHeroes.Arena
             SpawnRing(position, color, Mathf.Max(.8f, radius * (slot == 2 ? 1.15f : .72f)), slot == 2 ? .72f : .48f);
         }
 
+        public void PlayBasicAttackAccent(Vector3 position)
+        {
+            if (Time.time < nextAccent) return;
+            nextAccent = Time.time + .12f;
+            SpawnBurst(position + Vector3.up * .7f, GetColor(), .55f, 7);
+        }
+
         public void PlayEliminationAccent(Vector3 position)
         {
             Color color = GetColor();
