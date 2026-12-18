@@ -84,9 +84,15 @@ namespace LegendsOfHeroes.Arena
         private readonly float[] nextSkills = new float[3];
         private string heroId = "auren";
         private Combatant lockedTarget;
+        private Vector3 aimDirection;
         public string LockedTargetName => lockedTarget != null && lockedTarget.IsAlive ? lockedTarget.name : "AUTO TARGET";
         public Combatant LockedTarget => lockedTarget != null && lockedTarget.IsAlive ? lockedTarget : null;
         public string HeroId => heroId;
+        public void SetAimDirection(Vector3 direction)
+        {
+            direction.y=0f;
+            if(direction.sqrMagnitude>.01f) aimDirection=direction.normalized;
+        }
         public float GetSkillCooldownRemaining(int slot)
         {
             if (slot < 0 || slot >= nextSkills.Length) return 0f;
@@ -116,6 +122,28 @@ namespace LegendsOfHeroes.Arena
             int current = candidates.IndexOf(lockedTarget);
             lockedTarget = candidates[(current + 1) % candidates.Count];
         }
+        private Combatant FindAimedTarget(float range)
+        {
+            if(aimDirection.sqrMagnitude>.01f)
+            {
+                Combatant best=null; float bestScore=float.MaxValue;
+                foreach(Combatant candidate in FindObjectsOfType<Combatant>())
+                {
+                    if(candidate==owner || candidate.Team==owner.Team || !candidate.IsAlive) continue;
+                    MOBAStructure structure=candidate.GetComponent<MOBAStructure>();
+                    if(structure!=null && !structure.CanBeTargeted) continue;
+                    Vector3 offset=candidate.transform.position-transform.position; offset.y=0f;
+                    float distance=offset.magnitude;
+                    if(distance>range || distance<.01f) continue;
+                    float alignment=Vector3.Dot(aimDirection,offset/distance);
+                    if(alignment<.35f) continue;
+                    float score=distance+(1f-alignment)*range*1.8f;
+                    if(score<bestScore){bestScore=score;best=candidate;}
+                }
+                if(best!=null) return best;
+            }
+            return FindPreferredTarget(range);
+        }
         private Combatant FindPreferredTarget(float range)
         {
             if (lockedTarget != null && lockedTarget.IsAlive &&
@@ -142,7 +170,7 @@ namespace LegendsOfHeroes.Arena
         public void UseSkill(int slot)
         {
             if (slot<0 || slot>2 || !owner.IsAlive || Time.time<nextSkills[slot]) return;
-            Combatant target=FindPreferredTarget(slot==0?5.5f:8f);
+            Combatant target=FindAimedTarget(slot==0?5.5f:8f);
             if (target==null) return;
             nextSkills[slot]=Time.time+skillCooldowns[slot];
             Face(target.transform.position);
