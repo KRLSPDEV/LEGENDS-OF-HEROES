@@ -98,3 +98,8 @@ The mobile practice HUD includes a dedicated right-side aim joystick. Drag it to
 ## Combat feedback HUD
 
 The practice match now adds lightweight world-projected health bars for heroes, minions, and structures, floating damage numbers, and an optional skill-range preview ring. Use the RANGE button to toggle the preview; tapping a skill button updates the preview radius to that skill's configured targeting range. Damage popups expire automatically and are capped to a small active list to limit mobile overhead.
+
+
+## 3D hero selection showcase
+
+The HUB > HEROES page now includes a live rotating 3D preview of the currently selected hero, plus the hero's role and ability names. Selecting an unlocked hero refreshes the showcase. The preview uses an isolated render camera and render texture; the camera is disabled when leaving the Heroes page to avoid unnecessary rendering on the other hub tabs.
