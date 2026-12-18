@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace LegendsOfHeroes.Economy
 {
-    public enum CurrencyType { Diamonds, Gold, Tickets, HeroFragments }
+    public enum CurrencyType { Diamonds, Gold, Tickets, HeroFragments, EventTokens }
 
     /// <summary>Local demo wallet. Diamonds are the hub/shop premium currency; match gold is separate.</summary>
     public sealed class PlayerWallet : MonoBehaviour
@@ -12,13 +12,13 @@ namespace LegendsOfHeroes.Economy
         private const string DiamondsKey = "LOH_DIAMONDS";
         private const string LegacyGoldKey = "LOH_GOLD";
         private const string TicketsKey = "LOH_TICKETS";
-        private const string FragmentsKey = "LOH_FRAGMENTS";
+        private const string FragmentsKey = "LOH_FRAGMENTS";\n        private const string EventTokensKey = "LOH_EVENT_TOKENS";
 
         public int Diamonds { get; private set; }
         [Obsolete("Use Diamonds. Match equipment gold is a separate match-only currency.")]
         public int Gold => Diamonds;
         public int Tickets { get; private set; }
-        public int HeroFragments { get; private set; }
+        public int HeroFragments { get; private set; }\n        public int EventTokens { get; private set; }
         public event Action<CurrencyType, int> BalanceChanged;
 
         private void Awake()
@@ -33,7 +33,7 @@ namespace LegendsOfHeroes.Economy
                 PlayerPrefs.SetInt(DiamondsKey, Diamonds);
             }
             Tickets = PlayerPrefs.GetInt(TicketsKey, 5);
-            HeroFragments = PlayerPrefs.GetInt(FragmentsKey, 0);
+            HeroFragments = PlayerPrefs.GetInt(FragmentsKey, 0);\n            EventTokens = PlayerPrefs.GetInt(EventTokensKey, 0);
             PlayerPrefs.Save();
         }
 
@@ -42,7 +42,7 @@ namespace LegendsOfHeroes.Economy
             switch (type)
             {
                 case CurrencyType.Tickets: return Tickets;
-                case CurrencyType.HeroFragments: return HeroFragments;
+                case CurrencyType.HeroFragments: return HeroFragments;\n                case CurrencyType.EventTokens: return EventTokens;
                 default: return Diamonds;
             }
         }
