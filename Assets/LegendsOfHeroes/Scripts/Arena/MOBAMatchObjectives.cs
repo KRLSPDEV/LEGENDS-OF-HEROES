@@ -58,7 +58,7 @@ namespace LegendsOfHeroes.Arena
         {
             Lane lane = new Lane { Name = laneName, BlueToRed = path };
             // Two gates per lane. The core is protected until both gates on its lane fall.
-            int[] points = { 1, path.Length - 2 };
+            int[] points = { 1, 2 };
             foreach (int p in points)
             {
                 lane.BlueTowers.Add(CreateTower(laneName + " Blue Turret", path[p], CombatTeam.Blue));
