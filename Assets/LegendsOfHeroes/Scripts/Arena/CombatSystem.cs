@@ -84,6 +84,16 @@ namespace LegendsOfHeroes.Arena
         private readonly float[] nextSkills = new float[3];
         private string heroId = "auren";
         public string HeroId => heroId;
+        public float GetSkillCooldownRemaining(int slot)
+        {
+            if (slot < 0 || slot >= nextSkills.Length) return 0f;
+            return Mathf.Max(0f, nextSkills[slot] - Time.time);
+        }
+        public float GetSkillCooldownDuration(int slot)
+        {
+            if (slot < 0 || slot >= skillCooldowns.Length) return 0f;
+            return skillCooldowns[slot];
+        }
         private void Awake() { owner=GetComponent<Combatant>(); }
         public void Configure(string id) { heroId=string.IsNullOrEmpty(id)?"auren":id.ToLowerInvariant(); }
         public void BasicAttack()
