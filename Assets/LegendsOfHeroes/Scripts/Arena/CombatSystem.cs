@@ -41,6 +41,8 @@ namespace LegendsOfHeroes.Arena
             {
                 if (source != null && source.Team != team)
                 {
+                    SkinCombatFX skinFX = source.GetComponent<SkinCombatFX>();
+                    if (skinFX != null) skinFX.PlayEliminationAccent(transform.position);
                     MatchEquipmentSystem wallet = source.GetComponent<MatchEquipmentSystem>();
                     int reward = GetComponent<MOBAMinion>() != null ? 35 :
                         GetComponent<HeroCombat>() != null ? 120 :
@@ -179,6 +181,8 @@ namespace LegendsOfHeroes.Arena
             if (slot==0) SkillOne(target);
             else if (slot==1) SkillTwo(target);
             else SkillUltimate(target);
+            SkinCombatFX skinFX = GetComponent<SkinCombatFX>();
+            if (skinFX != null) skinFX.PlaySkillAccent(slot, target.transform.position, slot==0?1.4f:slot==1?3.5f:5f);
         }
         private float EquipmentPhysicalBonus
         {
