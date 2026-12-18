@@ -71,6 +71,7 @@ namespace LegendsOfHeroes.EditorTools
             spawn.transform.position = new Vector3(0f, 0.2f, 0f);
             GameObject bootstrap = new GameObject("Practice Arena Bootstrap");
             PracticeArenaBootstrap spawner = bootstrap.AddComponent<PracticeArenaBootstrap>();
+            bootstrap.AddComponent<PracticeTouchControls>();
             var spawnField = typeof(PracticeArenaBootstrap).GetField("spawnPoint",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
             spawnField?.SetValue(spawner, spawn.transform);
