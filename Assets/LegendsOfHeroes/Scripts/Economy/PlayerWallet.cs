@@ -21,7 +21,6 @@ namespace LegendsOfHeroes.Economy
         public int Gold => Diamonds;
         public int Tickets { get; private set; }
         public int HeroFragments { get; private set; }
-        public int EventTokens { get; private set; }
         public int CelestialCoins { get; private set; }
         public event Action<CurrencyType, int> BalanceChanged;
 
@@ -38,7 +37,6 @@ namespace LegendsOfHeroes.Economy
             }
             Tickets = PlayerPrefs.GetInt(TicketsKey, 5);
             HeroFragments = PlayerPrefs.GetInt(FragmentsKey, 0);
-            EventTokens = PlayerPrefs.GetInt(EventTokensKey, 0);
             CelestialCoins = PlayerPrefs.GetInt(CelestialCoinsKey, 0);
             PlayerPrefs.Save();
         }
@@ -49,7 +47,6 @@ namespace LegendsOfHeroes.Economy
             {
                 case CurrencyType.Tickets: return Tickets;
                 case CurrencyType.HeroFragments: return HeroFragments;
-                case CurrencyType.EventTokens: return EventTokens;
                 case CurrencyType.CelestialCoins: return CelestialCoins;
                 default: return Diamonds;
             }
@@ -77,8 +74,6 @@ namespace LegendsOfHeroes.Economy
                     Tickets = value; PlayerPrefs.SetInt(TicketsKey, Tickets); break;
                 case CurrencyType.HeroFragments:
                     HeroFragments = value; PlayerPrefs.SetInt(FragmentsKey, HeroFragments); break;
-                case CurrencyType.EventTokens:
-                    EventTokens = value; PlayerPrefs.SetInt(EventTokensKey, EventTokens); break;
                 case CurrencyType.CelestialCoins:
                     CelestialCoins = value; PlayerPrefs.SetInt(CelestialCoinsKey, CelestialCoins); break;
                 default:
