@@ -146,7 +146,8 @@ namespace LegendsOfHeroes.UI
                 accent.rectTransform.anchorMin = new Vector2(0, 0); accent.rectTransform.anchorMax = new Vector2(0, 1);
                 accent.rectTransform.sizeDelta = new Vector2(7, 0); accent.rectTransform.anchoredPosition = Vector2.zero;
                 string state = heroRoster.IsSelected(hero.id) ? "ACTIVE" : (hero.goldCost == 0 ? "FREE" : hero.goldCost + " GOLD");
-                Text info = CreateText(card.transform, hero.displayName + "  •  " + hero.role.ToString().ToUpperInvariant() + "  •  " + state + "\n" + hero.tagline, 13, TextAnchor.MiddleLeft);
+                Text info = CreateText(card.transform, hero.displayName + "  •  " + hero.role.ToString().ToUpperInvariant() + "  •  " + state + "
+" + hero.tagline, 13, TextAnchor.MiddleLeft);
                 info.rectTransform.anchorMin = new Vector2(0.035f, 0); info.rectTransform.anchorMax = new Vector2(0.65f, 1);
                 info.rectTransform.offsetMin = new Vector2(8, 0); info.rectTransform.offsetMax = Vector2.zero;
                 Button view = CreateButton(card.transform, "VIEW", new Vector2(.66f,.18f), new Vector2(.81f,.82f));
@@ -195,28 +196,43 @@ namespace LegendsOfHeroes.UI
             bool isDefault=tier=="default";
             bool owned=isDefault||shop.IsOwned(skinId);
             ShopItem item=isDefault?null:shop.GetItem(skinId);
-            string label=isDefault?"DEFAULT":tier.ToUpperInvariant();\n            if(tier=="celestial" && !owned && LegendsOfHeroes.Arena.HeroMasterySystem.Level(heroId)>=10) { shop.GrantCelestialSkin(skinId); owned=true; }
+            string label=isDefault?"DEFAULT":tier.ToUpperInvariant();
+            if(tier=="celestial" && !owned && HeroMasterySystem.Level(heroId)>=10) { shop.GrantCelestialSkin(skinId); owned=true; }
             if(tier=="celestial") label="CELESTIAL";
             if(tier=="default") label=HeroSkinSystem.GetSelectedSkinId(heroId)==HeroSkinSystem.GetDefaultSkinId(heroId)?"DEFAULT • EQUIPPED":"DEFAULT";
             else if(owned) label=HeroSkinSystem.GetSelectedSkinId(heroId)==skinId?"EQUIPPED": "EQUIP "+label;
-            else if(tier=="celestial") label="MASTERY LV. 10";\n            else if(tier=="collector" || tier=="event") label=label+" • EVENT ONLY";\n            else if(item!=null) label=label+" • "+item.price+" DIAMONDS;
+            else if(tier=="celestial") label="MASTERY LV. 10";
+            else if(tier=="collector" || tier=="event") label=label+" • EVENT ONLY";
+            else if(item!=null) label=label+" • "+item.price+" DIAMONDS;
             Button button=CreateButton(parent,label,min,max);
             Text buttonText=button.GetComponentInChildren<Text>(); if(buttonText!=null) buttonText.fontSize=10;
             button.onClick.AddListener(()=>
             {
                 if(isDefault){HeroSkinSystem.Equip(heroId,HeroSkinSystem.GetDefaultSkinId(heroId));ShowHeroes();return;}
-                if(HeroSkinSystem.TryUnlockAndEquip(heroId,skinId,shop)) ShowHeroes(); else SetHeader();
+                if(shop.IsOwned(skinId)){HeroSkinSystem.Equip(heroId,skinId);ShowHeroes();return;}
+                if(tier=="celestial" && HeroMasterySystem.Level(heroId)>=10 && shop.GrantCelestialSkin(skinId)){HeroSkinSystem.Equip(heroId,skinId);ShowHeroes();return;}
+                SetHeader();
             });
         }
         private static string GetAbilityDetails(string id)
         {
             switch ((id ?? "").ToLowerInvariant())
             {
-                case "nyx": return "VEIL STEP • Dash toward a target and strike.\nRIFT MARK • Damage enemies around the marked target.\nNIGHTFALL • Heavy area burst around the target.";
-                case "bram": return "BULWARK • Strike a target and restore health.\nGROUNDING ROAR • Damage nearby enemies and heal.\nSANCTUARY • Large burst that also restores health.";
-                case "lyra": return "ARC SPARK • Launch an arcane strike at range.\nASTRAL FIELD • Damage enemies in an area.\nCOMET RAIN • Powerful large-area magic burst.";
-                case "kael": return "QUICKDRAW • Fire a focused ranged strike.\nPINPOINT • Damage enemies around the target.\nSTORM VOLLEY • Powerful area volley.";
-                default: return "IRON RUSH • Dash into a target and strike.\nAEGIS PULSE • Damage enemies around the target.\nLAST STAND • Powerful area strike.";
+                case "nyx": return "VEIL STEP • Dash toward a target and strike.
+RIFT MARK • Damage enemies around the marked target.
+NIGHTFALL • Heavy area burst around the target.";
+                case "bram": return "BULWARK • Strike a target and restore health.
+GROUNDING ROAR • Damage nearby enemies and heal.
+SANCTUARY • Large burst that also restores health.";
+                case "lyra": return "ARC SPARK • Launch an arcane strike at range.
+ASTRAL FIELD • Damage enemies in an area.
+COMET RAIN • Powerful large-area magic burst.";
+                case "kael": return "QUICKDRAW • Fire a focused ranged strike.
+PINPOINT • Damage enemies around the target.
+STORM VOLLEY • Powerful area volley.";
+                default: return "IRON RUSH • Dash into a target and strike.
+AEGIS PULSE • Damage enemies around the target.
+LAST STAND • Powerful area strike.";
             }
         }
 
@@ -250,7 +266,17 @@ namespace LegendsOfHeroes.UI
         {
             ClearContent();
             SetHeader();
-            AddLine("LIVE EVENT REWARDS  •  TOKENS: " + wallet.EventTokens, 26, 105);\n            AddLine("Event missions grant 2 tokens each. Daily login grants 1 token.", 13, 145);\n            string eventHero = heroRoster.SelectedHeroId;\n            Button eventSkin = CreateButton(content, "CLAIM EVENT SKIN  •  4 TOKENS", new Vector2(.04f,1f), new Vector2(.48f,1f));\n            eventSkin.GetComponent<RectTransform>().pivot=new Vector2(.5f,1f); eventSkin.GetComponent<RectTransform>().anchoredPosition=new Vector2(0,-185); eventSkin.GetComponent<RectTransform>().sizeDelta=new Vector2(0,54);\n            eventSkin.interactable=wallet.EventTokens>=4 && !shop.IsOwned("skin_"+eventHero+"_event");\n            eventSkin.onClick.AddListener(()=>{if(eventsManager.TryClaimSkinEventReward(eventHero,"event",shop)){HeroSkinSystem.Equip(eventHero,"skin_"+eventHero+"_event");ShowEvents();}});\n            Button collectorSkin = CreateButton(content, "CLAIM COLLECTOR SKIN  •  10 TOKENS", new Vector2(.52f,1f), new Vector2(.96f,1f));\n            collectorSkin.GetComponent<RectTransform>().pivot=new Vector2(.5f,1f); collectorSkin.GetComponent<RectTransform>().anchoredPosition=new Vector2(0,-185); collectorSkin.GetComponent<RectTransform>().sizeDelta=new Vector2(0,54);\n            collectorSkin.interactable=wallet.EventTokens>=10 && !shop.IsOwned("skin_"+eventHero+"_collector");\n            collectorSkin.onClick.AddListener(()=>{if(eventsManager.TryClaimSkinEventReward(eventHero,"collector",shop)){HeroSkinSystem.Equip(eventHero,"skin_"+eventHero+"_collector");ShowEvents();}});
+            AddLine("LIVE EVENT REWARDS  •  TOKENS: " + wallet.EventTokens, 26, 105);
+            AddLine("Event missions grant 2 tokens each. Daily login grants 1 token.", 13, 145);
+            string eventHero = heroRoster.SelectedHeroId;
+            Button eventSkin = CreateButton(content, "CLAIM EVENT SKIN  •  4 TOKENS", new Vector2(.04f,1f), new Vector2(.48f,1f));
+            eventSkin.GetComponent<RectTransform>().pivot=new Vector2(.5f,1f); eventSkin.GetComponent<RectTransform>().anchoredPosition=new Vector2(0,-185); eventSkin.GetComponent<RectTransform>().sizeDelta=new Vector2(0,54);
+            eventSkin.interactable=wallet.EventTokens>=4 && !shop.IsOwned("skin_"+eventHero+"_event");
+            eventSkin.onClick.AddListener(()=>{if(eventsManager.TryClaimSkinEventReward(eventHero,"event",shop)){HeroSkinSystem.Equip(eventHero,"skin_"+eventHero+"_event");ShowEvents();}});
+            Button collectorSkin = CreateButton(content, "CLAIM COLLECTOR SKIN  •  10 TOKENS", new Vector2(.52f,1f), new Vector2(.96f,1f));
+            collectorSkin.GetComponent<RectTransform>().pivot=new Vector2(.5f,1f); collectorSkin.GetComponent<RectTransform>().anchoredPosition=new Vector2(0,-185); collectorSkin.GetComponent<RectTransform>().sizeDelta=new Vector2(0,54);
+            collectorSkin.interactable=wallet.EventTokens>=10 && !shop.IsOwned("skin_"+eventHero+"_collector");
+            collectorSkin.onClick.AddListener(()=>{if(eventsManager.TryClaimSkinEventReward(eventHero,"collector",shop)){HeroSkinSystem.Equip(eventHero,"skin_"+eventHero+"_collector");ShowEvents();}});
             Button daily = CreateButton(content, eventsManager.CanClaimDailyReward() ? "CLAIM DAILY REWARD  •  300 DIAMONDS + 1 EVENT TOKEN" : "DAILY REWARD CLAIMED", new Vector2(0.04f, 1f), new Vector2(0.96f, 1f));
             daily.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 1f);
             daily.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -145);
