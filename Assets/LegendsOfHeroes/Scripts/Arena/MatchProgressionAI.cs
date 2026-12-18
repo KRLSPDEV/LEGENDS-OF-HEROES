@@ -103,7 +103,7 @@ namespace LegendsOfHeroes.Arena
             {
                 Vector3 delta = target.transform.position - transform.position;
                 delta.y = 0f;
-                float range = target.GetComponent<MOBAStructure>() != null ? 4.2f : preferredRange;
+                float range = target.GetComponent<MOBAStructure>() != null ? 2.8f : preferredRange;
                 if (delta.sqrMagnitude > range * range)
                     MoveToward(target.transform.position, moveSpeed);
                 else
