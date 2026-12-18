@@ -197,7 +197,8 @@ namespace LegendsOfHeroes.UI
             ShopItem item=isDefault?null:shop.GetItem(skinId);
             string label=isDefault?"DEFAULT":tier.ToUpperInvariant();
             if(tier=="celestial") label="CELESTIAL";
-            if(owned) label=tier=="default"?"DEFAULT":"EQUIP "+label;
+            if(tier=="default") label=HeroSkinSystem.GetSelectedSkinId(heroId)==HeroSkinSystem.GetDefaultSkinId(heroId)?"DEFAULT • EQUIPPED":"DEFAULT";
+            else if(owned) label=HeroSkinSystem.GetSelectedSkinId(heroId)==skinId?"EQUIPPED": "EQUIP "+label;
             else if(item!=null) label=label+" • "+item.price+" "+item.currency;
             Button button=CreateButton(parent,label,min,max);
             Text buttonText=button.GetComponentInChildren<Text>(); if(buttonText!=null) buttonText.fontSize=10;
