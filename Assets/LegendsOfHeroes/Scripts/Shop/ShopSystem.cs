@@ -37,6 +37,8 @@ namespace LegendsOfHeroes.Shop
             if (catalog.Count == 0) SeedCatalog();
         }
 
+        public ShopItem GetItem(string id) => catalog.Find(x => x != null && x.id == id);
+
         public bool IsOwned(string id)
         {
             return !string.IsNullOrEmpty(id) && PlayerPrefs.GetInt(OwnedPrefix + id, 0) == 1;
