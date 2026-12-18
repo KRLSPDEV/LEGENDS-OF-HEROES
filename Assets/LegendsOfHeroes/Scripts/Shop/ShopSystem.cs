@@ -47,6 +47,17 @@ namespace LegendsOfHeroes.Shop
             PlayerPrefs.SetInt(OwnedPrefix + id, 1); PlayerPrefs.Save(); ItemPurchased?.Invoke(item); return true;
         }
 
+        public bool GrantDrawCosmetic(string id)
+        {
+            ShopItem item = GetItem(id);
+            if (item == null || (item.kind != ShopItemKind.Emote && item.kind != ShopItemKind.RecallEffect)) return false;
+            if (IsOwned(id)) return false;
+            PlayerPrefs.SetInt(OwnedPrefix + id, 1);
+            PlayerPrefs.Save();
+            ItemPurchased?.Invoke(item);
+            return true;
+        }
+
         public bool GrantCelestialSkin(string id)
         {
             ShopItem item = GetItem(id);
@@ -105,7 +116,12 @@ namespace LegendsOfHeroes.Shop
             catalog.Add(new ShopItem { id = "skin_kael_epic", displayName = "Kael • Ember Ranger", description = "EPIC • Ember-red and dark steel ranger palette.", kind = ShopItemKind.Skin, currency = CurrencyType.Diamonds, price = 599, skinRarity = SkinRarity.Epic });
             catalog.Add(new ShopItem { id = "skin_kael_collector", displayName = "Kael • Golden Tempest", description = "COLLECTOR • Exclusive limited-time event reward. Not sold.", kind = ShopItemKind.Skin, currency = CurrencyType.EventTokens, price = 10, skinRarity = SkinRarity.Collector, featured = true });
             catalog.Add(new ShopItem { id = "skin_kael_event", displayName = "Kael • Festival Firework", description = "EVENT • Earn through limited-time event rewards. Not sold.", kind = ShopItemKind.Skin, currency = CurrencyType.EventTokens, price = 4, skinRarity = SkinRarity.Event, eventLimited = true });
-            catalog.Add(new ShopItem { id = "emote_victory", displayName = "Victory Salute", description = "A hero emote", kind = ShopItemKind.Emote, price = 350 });
+            catalog.Add(new ShopItem { id = "emote_victory", displayName = "Victory Salute", description = "A victory celebration emote.", kind = ShopItemKind.Emote, price = 350 });
+            catalog.Add(new ShopItem { id = "emote_laugh", displayName = "Mystic Laugh", description = "A playful hero emote.", kind = ShopItemKind.Emote, price = 0 });
+            catalog.Add(new ShopItem { id = "emote_mvp", displayName = "MVP Spotlight", description = "A champion celebration emote.", kind = ShopItemKind.Emote, price = 0 });
+            catalog.Add(new ShopItem { id = "recall_celestial", displayName = "Celestial Return", description = "A starry recall visual effect.", kind = ShopItemKind.RecallEffect, price = 0 });
+            catalog.Add(new ShopItem { id = "recall_starlight", displayName = "Starlight Gate", description = "A radiant recall visual effect.", kind = ShopItemKind.RecallEffect, price = 0 });
+            catalog.Add(new ShopItem { id = "recall_royal", displayName = "Royal Portal", description = "A regal recall visual effect.", kind = ShopItemKind.RecallEffect, price = 0 });
         }
     }
 }
