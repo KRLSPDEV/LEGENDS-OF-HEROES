@@ -26,6 +26,7 @@ namespace LegendsOfHeroes.UI
         private Camera heroPreviewCamera;
         private GameObject previewModel;
         private RenderTexture previewTexture;
+        private GameObject previewLightObject;
 
         private void Awake()
         {
@@ -144,16 +145,17 @@ namespace LegendsOfHeroes.UI
             if(heroPreviewCamera==null){
                 GameObject cameraObject=new GameObject("Hero Preview Camera"); heroPreviewCamera=cameraObject.AddComponent<Camera>(); heroPreviewCamera.clearFlags=CameraClearFlags.SolidColor; heroPreviewCamera.backgroundColor=new Color(.035f,.05f,.095f,1f); heroPreviewCamera.fieldOfView=32f; heroPreviewCamera.nearClipPlane=.1f; heroPreviewCamera.farClipPlane=20f; heroPreviewCamera.cullingMask=1<<30;
                 cameraObject.transform.position=new Vector3(1000f,1.35f,1005.5f); cameraObject.transform.LookAt(new Vector3(1000f,1.25f,1000f));
-                GameObject lightObject=new GameObject("Hero Preview Key Light"); Light previewLight=lightObject.AddComponent<Light>(); previewLight.type=LightType.Directional; previewLight.intensity=1.35f; lightObject.transform.rotation=Quaternion.Euler(35f,-25f,0f);
+                previewLightObject=new GameObject("Hero Preview Key Light"); Light previewLight=previewLightObject.AddComponent<Light>(); previewLight.type=LightType.Directional; previewLight.intensity=1.35f; previewLightObject.transform.rotation=Quaternion.Euler(35f,-25f,0f);
             }
             heroPreviewCamera.targetTexture=previewTexture;
+            heroPreviewCamera.enabled=true;
             Text name=CreateText(previewPanel.transform,hero.displayName.ToUpperInvariant(),22,TextAnchor.MiddleCenter); name.rectTransform.anchorMin=new Vector2(.03f,.20f); name.rectTransform.anchorMax=new Vector2(.97f,.30f); name.rectTransform.offsetMin=Vector2.zero; name.rectTransform.offsetMax=Vector2.zero;
             Text role=CreateText(previewPanel.transform,hero.role.ToString().ToUpperInvariant(),13,TextAnchor.MiddleCenter); role.color=hero.accent; role.rectTransform.anchorMin=new Vector2(.03f,.14f); role.rectTransform.anchorMax=new Vector2(.97f,.21f); role.rectTransform.offsetMin=Vector2.zero; role.rectTransform.offsetMax=Vector2.zero;
             Text abilities=CreateText(previewPanel.transform,hero.abilitySummary,12,TextAnchor.MiddleCenter); abilities.rectTransform.anchorMin=new Vector2(.04f,.02f); abilities.rectTransform.anchorMax=new Vector2(.96f,.14f); abilities.rectTransform.offsetMin=Vector2.zero; abilities.rectTransform.offsetMax=Vector2.zero;
         }
         private void LateUpdate(){if(previewModel!=null) previewModel.transform.Rotate(Vector3.up,22f*Time.unscaledDeltaTime,Space.World);}
         private static void SetLayerRecursively(GameObject target,int layer){target.layer=layer;foreach(Transform child in target.transform) SetLayerRecursively(child.gameObject,layer);}
-        private void OnDestroy(){if(heroPreviewCamera!=null) Destroy(heroPreviewCamera.gameObject);if(previewModel!=null) Destroy(previewModel);if(previewTexture!=null){previewTexture.Release();Destroy(previewTexture);}}
+        private void OnDestroy(){if(heroPreviewCamera!=null) Destroy(heroPreviewCamera.gameObject);if(previewLightObject!=null) Destroy(previewLightObject);if(previewModel!=null) Destroy(previewModel);if(previewTexture!=null){previewTexture.Release();Destroy(previewTexture);}}
         private void ShowShop()
         {
             ClearContent();
@@ -211,6 +213,7 @@ namespace LegendsOfHeroes.UI
 
         private void ClearContent()
         {
+            if(heroPreviewCamera!=null) heroPreviewCamera.enabled=false;
             for (int i = content.childCount - 1; i >= 0; i--) Destroy(content.GetChild(i).gameObject);
         }
 
