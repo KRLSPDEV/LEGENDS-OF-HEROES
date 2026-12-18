@@ -34,9 +34,9 @@ namespace LegendsOfHeroes.Arena
             Shape(PrimitiveType.Sphere, "Beast head", monster.transform, new Vector3(0,1.85f,.25f), new Vector3(.9f,.8f,.85f), body);
             Shape(PrimitiveType.Sphere, "Rune glow", monster.transform, new Vector3(0,2.15f,-.15f), new Vector3(.42f,.42f,.42f), aura);
             Combatant stats = monster.AddComponent<Combatant>();
-            stats.Configure(CombatTeam.Neutral, health, true, false);
+            stats.Configure(CombatTeam.Neutral, health, false, false);
             JungleMonster ai = monster.AddComponent<JungleMonster>();
-            ai.Configure(damage, 5.5f, buffCamp?90f:60f, label, buffCamp);
+            ai.Configure(damage, 5.5f, buffCamp?90f:60f, health, label, buffCamp);
             Label(monster.transform, label);
         }
 
@@ -56,7 +56,7 @@ namespace LegendsOfHeroes.Arena
             Combatant stats = monster.AddComponent<Combatant>();
             stats.Configure(CombatTeam.Neutral, health, true, false);
             JungleMonster ai = monster.AddComponent<JungleMonster>();
-            ai.Configure(damage, range, label=="Lord"?180f:120f, label, false);
+            ai.Configure(damage, range, label=="Lord"?180f:120f, health, label, false);
             Label(monster.transform, label);
         }
 
@@ -94,12 +94,13 @@ namespace LegendsOfHeroes.Arena
         private float respawnAt;
         private string monsterName;
         private bool grantsBuff;
+        private float maxHealth;
         private Vector3 home;
         private bool wasAlive=true;
 
-        public void Configure(float damage,float range,float respawn,string label,bool buff)
+        public void Configure(float damage,float range,float respawn,float hp,string label,bool buff)
         {
-            attackDamage=damage;aggroRange=range;respawnDelay=respawn;monsterName=label;grantsBuff=buff;
+            attackDamage=damage;aggroRange=range;respawnDelay=respawn;maxHealth=hp;monsterName=label;grantsBuff=buff;
         }
 
         private void Awake(){stats=GetComponent<Combatant>();home=transform.position;}
@@ -110,7 +111,7 @@ namespace LegendsOfHeroes.Arena
             if(!stats.IsAlive)
             {
                 if(wasAlive){wasAlive=false;respawnAt=Time.time+respawnDelay;target=null;}
-                if(Time.time>=respawnAt){transform.position=home;wasAlive=true;}
+                if(Time.time>=respawnAt){transform.position=home;stats.Configure(CombatTeam.Neutral,maxHealth,false,false);wasAlive=true;}
                 return;
             }
             if(!wasAlive)wasAlive=true;
