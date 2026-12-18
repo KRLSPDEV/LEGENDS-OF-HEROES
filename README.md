@@ -18,7 +18,10 @@ Original 3D mobile MOBA made with Unity and C#.
 - Combatant health, team filtering, damage, healing and timed respawn
 - Three red-team training rivals in the practice arena
 - MLBB-style three-lane objective prototype: timed minion waves (melee and ranged), lane turrets with minion-priority targeting, and protected team cores
-- Neutral jungle camps, Azure/Crimson Sentinel camps, Turtle and Lord bosses with aggro, attacks and respawn timers\n- Jungle objective rewards: Sentinel damage/movement buffs and Turtle team-wide temporary combat buff; rewards go to the nearest living hero's team when an objective is defeated\n- Lord lane-pressure prototype that advances along a configured lane path and damages nearby opposing units/structures\n- Offline 5v5 practice roster: player plus four allied bots against five enemy bots, with basic lane movement, target acquisition, attacks and ability use
+- Neutral jungle camps, Azure/Crimson Sentinel camps, Turtle and Lord bosses with aggro, attacks and respawn timers
+- Sentinel and Turtle objective rewards: temporary team-wide damage and movement buffs
+- Defeating Lord spawns an allied Lord unit that advances down the lane and pressures opposing units
+- Offline 5v5 practice roster: player plus four allied bots against five enemy bots, with basic target selection, movement, attacks and skill use\n- Jungle objective rewards: Sentinel damage/movement buffs and Turtle team-wide temporary combat buff; rewards go to the nearest living hero's team when an objective is defeated\n- Lord lane-pressure prototype that advances along a configured lane path and damages nearby opposing units/structures\n- Offline 5v5 practice roster: player plus four allied bots against five enemy bots, with basic lane movement, target acquisition, attacks and ability use
 - Minion movement along lane waypoints, automatic minion combat, turret health and core health
 - Cooldowns for basic attacks and skills
 - Runtime smooth-shape hero visual fallback (rounded forms, no cube/block character primitives); authored prefabs can replace these
@@ -44,9 +47,9 @@ This is an early gameplay prototype. The practice arena now includes simple 5v5 
 5. Select a hero, enter the practice arena, approach a red training rival, then use ATTACK, SKILL 1, SKILL 2 or ULTIMATE.
 
 ## Not implemented yet
-- Full 5v5 team roster and lane assignment, polished match HUD, and complete jungle buff/reward effects
-- Advanced turret aggro rules, minion wave balancing, and victory/defeat flow
-- Enemy AI, team bots, matchmaking and online multiplayer
+- Polished 5v5 match HUD, strategic lane assignments, advanced bot decision-making and balanced objective timing
+- Advanced turret aggro rules, lane-specific Lord strategy and full objective presentation
+- Matchmaking and online multiplayer
 - Rigged hero animation, production character models, polished ability VFX and sound
 - Server-authoritative accounts, currency, purchases and progression
 - Android APK export
