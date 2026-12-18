@@ -57,3 +57,10 @@ This is an early gameplay prototype. The code has not been compiled or tested in
 - Added a compact landscape-friendly match HUD with elapsed match time, Blue/Red core health percentages, and the player's live match gold.
 - Added core-destruction victory/defeat detection and a Play Again action that reloads the active practice scene.
 - The HUD is attached automatically by `PracticeArenaBootstrap`.
+
+
+### Hero match progression
+- Added match-only hero XP and levels from 1 to 15. The player gains XP for defeating lane minions, enemy heroes, and structures.
+- Each level increases the player's damage by 3.5%; XP thresholds rise as the match progresses.
+- The match HUD now shows the player's level and an XP progress bar, including a MAX-level state.
+- This progression is currently local to the offline practice match and is not a server-authoritative ranked progression system.
