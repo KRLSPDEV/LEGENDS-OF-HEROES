@@ -138,6 +138,25 @@ namespace LegendsOfHeroes.Arena
             if(Time.time>=nextAttack){target.TakeDamage(attackDamage);nextAttack=Time.time+1.4f;}
         }
 
+        private void SpawnAlliedLord(CombatTeam team)
+        {
+            GameObject lord = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            lord.name = team + " Allied Lord";
+            lord.transform.position = new Vector3(0,1.4f,0);
+            lord.transform.localScale = new Vector3(3.2f,2.8f,3.2f);
+            Renderer renderer = lord.GetComponent<Renderer>();
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if(shader==null) shader=Shader.Find("Standard");
+            renderer.material = new Material(shader){color=team==CombatTeam.Blue?new Color(.15f,.55f,1f):new Color(.95f,.22f,.2f)};
+            Combatant lordStats=lord.AddComponent<Combatant>();
+            lordStats.Configure(team,8000f,false,true);
+            MOBALordLanePusher pusher=lord.AddComponent<MOBALordLanePusher>();
+            Vector3[] path = team==CombatTeam.Blue
+                ? new[]{new Vector3(0,1.4f,0),new Vector3(0,1.4f,12),new Vector3(0,1.4f,25),new Vector3(0,1.4f,38),new Vector3(0,1.4f,44)}
+                : new[]{new Vector3(0,1.4f,0),new Vector3(0,1.4f,-12),new Vector3(0,1.4f,-25),new Vector3(0,1.4f,-38),new Vector3(0,1.4f,-44)};
+            pusher.Initialize(team,path);
+        }
+
         private Combatant FindTarget()
         {
             Combatant best=null;float nearest=aggroRange;
