@@ -14,6 +14,7 @@ namespace LegendsOfHeroes.Arena
         private static readonly string[] SkillNames = { "SKILL 1", "SKILL 2", "ULTIMATE" };
         private HeroCombat heroCombat;
         private Text targetLabel;
+        private CombatFeedbackHUD feedback;
         private void Start()
         {
             font=Resources.GetBuiltinResource<Font>("Arial.ttf");
@@ -45,8 +46,9 @@ namespace LegendsOfHeroes.Arena
             back.onClick.AddListener(()=>SceneManager.LoadScene("Lobby"));
             AddActionButton(canvas.transform,"ATTACK",.685f,()=>{FindPlayer();if(player!=null)player.BasicAttack();});
             targetLabel=AddActionButton(canvas.transform,"TARGET",.60f,()=>{FindPlayer();if(heroCombat!=null)heroCombat.CycleTarget();});
+            AddUtilityButton(canvas.transform,"RANGE",.14f,.91f,()=>{if(feedback==null)feedback=FindObjectOfType<CombatFeedbackHUD>();if(feedback!=null)feedback.ToggleRangePreview();});
             string[] labels={"SKILL 1","SKILL 2","ULTIMATE"};
-            for(int i=0;i<3;i++){int slot=i;float x=.765f+i*.075f;skillLabels[i]=AddActionButton(canvas.transform,labels[i],x,()=>{FindPlayer();if(player!=null)player.UseSkill(slot);});}
+            for(int i=0;i<3;i++){int slot=i;float x=.765f+i*.075f;skillLabels[i]=AddActionButton(canvas.transform,labels[i],x,()=>{if(feedback==null)feedback=FindObjectOfType<CombatFeedbackHUD>();if(feedback!=null)feedback.SetSkillRange(slot);FindPlayer();if(player!=null)player.UseSkill(slot);});}
         }
         private void Update()
         {
@@ -58,6 +60,12 @@ namespace LegendsOfHeroes.Arena
             if(drag!=null && player!=null && drag.Consume(out Vector2 delta)) player.SetLookInput(delta);
         }
         private void FindPlayer(){if(player==null)player=FindObjectOfType<PracticeArenaController>();}
+        private void AddUtilityButton(Transform parent,string label,float x,float y,UnityEngine.Events.UnityAction action)
+        {
+            Button b=MakeButton(parent,label); RectTransform rt=b.GetComponent<RectTransform>();
+            rt.anchorMin=rt.anchorMax=new Vector2(x,y); rt.pivot=new Vector2(.5f,.5f); rt.sizeDelta=new Vector2(112,48);
+            b.onClick.AddListener(action);
+        }
         private Text AddActionButton(Transform parent,string label,float x,UnityEngine.Events.UnityAction action)
         {
             Button b=MakeButton(parent,label); RectTransform rt=b.GetComponent<RectTransform>();
