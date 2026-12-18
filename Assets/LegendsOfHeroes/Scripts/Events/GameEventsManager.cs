@@ -50,21 +50,10 @@ namespace LegendsOfHeroes.Events
         {
             if (!CanClaimDailyReward() || PlayerWallet.Instance == null) return false;
             PlayerWallet.Instance.Add(CurrencyType.Diamonds, 300);
-            PlayerWallet.Instance.Add(CurrencyType.EventTokens, 1);
             PlayerWallet.Instance.Add(CurrencyType.Tickets, 1);
             PlayerPrefs.SetString(DailyKey, DateTime.UtcNow.ToString("yyyy-MM-dd"));
             PlayerPrefs.Save();
             return true;
-        }
-
-        public bool TryClaimSkinEventReward(string heroId, string tier, ShopSystem shop)
-        {
-            if (shop == null || PlayerWallet.Instance == null) return false;
-            string id = "skin_" + (heroId ?? "auren").ToLowerInvariant() + "_" + (tier ?? "").ToLowerInvariant();
-            int cost = tier == "collector" ? 500 : tier == "event" ? 100 : -1;
-            if (cost < 0 || PlayerWallet.Instance.EventTokens < cost) return false;
-            if (!shop.GrantEventSkin(id)) return false;
-            return PlayerWallet.Instance.TrySpend(CurrencyType.EventTokens, cost);
         }
 
         public int GetProgress(string id)
@@ -97,7 +86,6 @@ namespace LegendsOfHeroes.Events
             MissionProgress state = GetOrCreate(definition);
             if (state.claimed || state.progress < definition.target) return false;
             PlayerWallet.Instance.Add(CurrencyType.Diamonds, definition.goldReward);
-            PlayerWallet.Instance.Add(CurrencyType.EventTokens, 2);
             state.claimed = true;
             SaveState(state);
             return true;
