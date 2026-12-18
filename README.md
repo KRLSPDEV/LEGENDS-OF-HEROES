@@ -12,6 +12,7 @@ Original 3D mobile MOBA made with Unity and C#.
 - Local prototype wallet, hero/cosmetic shop, daily rewards and missions
 - Five original hero definitions: Auren, Nyx, Bram, Lyra and Kael
 - Home, Heroes, Shop and Events hub screens
+- Three-lane fantasy MOBA arena generator: sculpted meadow terrain, stone lanes, river crossing, bridges, blue/red bases, defensive towers, jungle trees, shrines and rock boundaries
 - Practice arena movement and Android touch HUD
 - Basic attack input and three hero-specific ability slots
 - Combatant health, team filtering, damage, healing and timed respawn
@@ -30,7 +31,7 @@ Original 3D mobile MOBA made with Unity and C#.
 - Lyra: arcane strike / area magic / large arcane burst.
 - Kael: precision strike / ranged-style burst / heavy volley damage.
 
-This is an early gameplay prototype. The training rivals are stationary targets, not a full enemy AI. Skill effects are currently lightweight visual pulses and gameplay calculations, not final animated VFX. The runtime hero fallback is a simple stylized rounded-mesh stand-in, not a finished rigged AAA character model. Replace it with original, rigged, animated character assets for production quality.
+This is an early gameplay prototype. The training rivals are stationary targets, not a full enemy AI. The practice arena is an original MOBA-style map prototype; it is not a recreation of another game's map or assets. Skill effects are currently lightweight visual pulses and gameplay calculations, not final animated VFX. The runtime hero fallback is a simple stylized rounded-mesh stand-in, not a finished rigged AAA character model. Replace it with original, rigged, animated character assets for production quality.
 
 ## Unity setup
 1. Open this repository in Unity 2022.3 LTS with Android Build Support installed.
