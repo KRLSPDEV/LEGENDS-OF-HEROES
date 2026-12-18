@@ -51,3 +51,9 @@ Original 3D mobile MOBA prototype built with Unity and C#.
 - Android APK export
 
 This is an early gameplay prototype. The code has not been compiled or tested in Unity in this environment, and no APK has been exported. Local PlayerPrefs and local match economy are prototype-only and are not suitable for competitive or real-money transactions. The arena and gameplay are inspired by the general three-lane mobile MOBA genre; all project characters, names, models and assets are intended to remain original.
+
+
+### Match HUD and replay
+- Added a compact landscape-friendly match HUD with elapsed match time, Blue/Red core health percentages, and the player's live match gold.
+- Added core-destruction victory/defeat detection and a Play Again action that reloads the active practice scene.
+- The HUD is attached automatically by `PracticeArenaBootstrap`.
