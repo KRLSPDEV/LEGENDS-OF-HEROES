@@ -6,6 +6,7 @@ using LegendsOfHeroes.Economy;
 namespace LegendsOfHeroes.Shop
 {
     public enum ShopItemKind { Hero, Skin, RecallEffect, Emote }
+    public enum SkinRarity { None, Celestial, Epic, Collector, Event }
 
     [Serializable]
     public class ShopItem
@@ -17,6 +18,8 @@ namespace LegendsOfHeroes.Shop
         public CurrencyType currency = CurrencyType.Gold;
         [Min(0)] public int price = 1000;
         public bool featured;
+        public SkinRarity skinRarity;
+        public bool eventLimited;
     }
 
     /// <summary>Local demo shop. No real-money or premium-currency transactions.</summary>
@@ -68,6 +71,21 @@ namespace LegendsOfHeroes.Shop
             catalog.Add(new ShopItem { id = "skin_bram_celestial", displayName = "Bram • Celestial Guardian", description = "Celestial guardian armor palette and subtle orbiting particles.", kind = ShopItemKind.Skin, price = 1500 });
             catalog.Add(new ShopItem { id = "skin_lyra_celestial", displayName = "Lyra • Celestial Arcanist", description = "Celestial arcane palette and subtle orbiting particles.", kind = ShopItemKind.Skin, price = 1500 });
             catalog.Add(new ShopItem { id = "skin_kael_celestial", displayName = "Kael • Celestial Ranger", description = "Celestial ranger armor palette and subtle orbiting particles.", kind = ShopItemKind.Skin, price = 1500 });
+            catalog.Add(new ShopItem { id = "skin_auren_epic", displayName = "Auren • Solar Paladin", description = "EPIC • Radiant sun-forged armor palette and warm particle aura.", kind = ShopItemKind.Skin, currency = CurrencyType.Gold, price = 2600, skinRarity = SkinRarity.Epic });
+            catalog.Add(new ShopItem { id = "skin_auren_collector", displayName = "Auren • Crown of Dawn", description = "COLLECTOR • Regal gold armor palette and premium glow.", kind = ShopItemKind.Skin, currency = CurrencyType.Tickets, price = 10, skinRarity = SkinRarity.Collector, featured = true });
+            catalog.Add(new ShopItem { id = "skin_auren_event", displayName = "Auren • Verdant Oath", description = "EVENT • Limited event green armor palette.", kind = ShopItemKind.Skin, currency = CurrencyType.Tickets, price = 4, skinRarity = SkinRarity.Event, eventLimited = true });
+            catalog.Add(new ShopItem { id = "skin_nyx_epic", displayName = "Nyx • Void Dancer", description = "EPIC • Violet void armor palette and arcane aura.", kind = ShopItemKind.Skin, currency = CurrencyType.Gold, price = 2600, skinRarity = SkinRarity.Epic });
+            catalog.Add(new ShopItem { id = "skin_nyx_collector", displayName = "Nyx • Empress of Silence", description = "COLLECTOR • Royal gold-violet assassin palette.", kind = ShopItemKind.Skin, currency = CurrencyType.Tickets, price = 10, skinRarity = SkinRarity.Collector, featured = true });
+            catalog.Add(new ShopItem { id = "skin_nyx_event", displayName = "Nyx • Moonlit Bloom", description = "EVENT • Limited spring festival colorway.", kind = ShopItemKind.Skin, currency = CurrencyType.Tickets, price = 4, skinRarity = SkinRarity.Event, eventLimited = true });
+            catalog.Add(new ShopItem { id = "skin_bram_epic", displayName = "Bram • Ironwood Colossus", description = "EPIC • Deep emerald guardian armor palette.", kind = ShopItemKind.Skin, currency = CurrencyType.Gold, price = 2600, skinRarity = SkinRarity.Epic });
+            catalog.Add(new ShopItem { id = "skin_bram_collector", displayName = "Bram • Verdant Monarch", description = "COLLECTOR • Royal forest-green and gold armor.", kind = ShopItemKind.Skin, currency = CurrencyType.Tickets, price = 10, skinRarity = SkinRarity.Collector, featured = true });
+            catalog.Add(new ShopItem { id = "skin_bram_event", displayName = "Bram • Frostguard", description = "EVENT • Limited winter festival colorway.", kind = ShopItemKind.Skin, currency = CurrencyType.Tickets, price = 4, skinRarity = SkinRarity.Event, eventLimited = true });
+            catalog.Add(new ShopItem { id = "skin_lyra_epic", displayName = "Lyra • Starweaver", description = "EPIC • Astral violet and silver mage palette.", kind = ShopItemKind.Skin, currency = CurrencyType.Gold, price = 2600, skinRarity = SkinRarity.Epic });
+            catalog.Add(new ShopItem { id = "skin_lyra_collector", displayName = "Lyra • Celestial Archivist", description = "COLLECTOR • Regal cosmic gold and blue palette.", kind = ShopItemKind.Skin, currency = CurrencyType.Tickets, price = 10, skinRarity = SkinRarity.Collector, featured = true });
+            catalog.Add(new ShopItem { id = "skin_lyra_event", displayName = "Lyra • Aurora Festival", description = "EVENT • Limited aurora festival colorway.", kind = ShopItemKind.Skin, currency = CurrencyType.Tickets, price = 4, skinRarity = SkinRarity.Event, eventLimited = true });
+            catalog.Add(new ShopItem { id = "skin_kael_epic", displayName = "Kael • Ember Ranger", description = "EPIC • Ember-red and dark steel ranger palette.", kind = ShopItemKind.Skin, currency = CurrencyType.Gold, price = 2600, skinRarity = SkinRarity.Epic });
+            catalog.Add(new ShopItem { id = "skin_kael_collector", displayName = "Kael • Golden Tempest", description = "COLLECTOR • Premium gold and crimson marksman palette.", kind = ShopItemKind.Skin, currency = CurrencyType.Tickets, price = 10, skinRarity = SkinRarity.Collector, featured = true });
+            catalog.Add(new ShopItem { id = "skin_kael_event", displayName = "Kael • Festival Firework", description = "EVENT • Limited celebration colorway.", kind = ShopItemKind.Skin, currency = CurrencyType.Tickets, price = 4, skinRarity = SkinRarity.Event, eventLimited = true });
             catalog.Add(new ShopItem { id = "emote_victory", displayName = "Victory Salute", description = "A hero emote", kind = ShopItemKind.Emote, price = 350 });
         }
     }
