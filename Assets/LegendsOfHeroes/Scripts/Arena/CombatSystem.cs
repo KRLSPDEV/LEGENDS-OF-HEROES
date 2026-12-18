@@ -33,6 +33,8 @@ namespace LegendsOfHeroes.Arena
             if (!IsAlive || amount <= 0f) return;
             float reduced = amount * (100f / (100f + Mathf.Max(0f, EquipmentDefense)));
             health = Mathf.Max(0f, health-reduced);
+            HeroAnimationDriver hitAnimation=GetComponent<HeroAnimationDriver>();
+            if(hitAnimation!=null) hitAnimation.PlayHit();
             HealthChanged?.Invoke(health,MaxHealth);
             if (health <= 0f)
             {
@@ -94,6 +96,7 @@ namespace LegendsOfHeroes.Arena
             nextAttack=Time.time+attackCooldown/(1f+speedBonus);
             Face(target.transform.position);
             HeroAnimationDriver animation=GetComponent<HeroAnimationDriver>(); if(animation!=null) animation.PlayAttack();
+            HeroAbilityVFX.PlayBasicAttack(heroId,transform.position,target.transform.position);
             target.TakeDamage((attackDamage + EquipmentPhysicalBonus) * DamageMultiplier, owner);
             Debug.Log(heroId+" basic attack hit "+target.name);
         }
@@ -134,9 +137,9 @@ namespace LegendsOfHeroes.Arena
         private void SkillOne(Combatant target)
         {
             if (heroId=="nyx") { transform.position=Vector3.MoveTowards(transform.position,target.transform.position,2.4f); target.TakeDamage((210f+EquipmentDamageBonus)*DamageMultiplier,owner); }
-            else if (heroId=="lyra") { target.TakeDamage((190f+EquipmentDamageBonus)*DamageMultiplier,owner); }
+            else if (heroId=="lyra") { HeroAbilityVFX.PlayBasicAttack(heroId,transform.position,target.transform.position); target.TakeDamage((190f+EquipmentDamageBonus)*DamageMultiplier,owner); }
             else if (heroId=="bram") { owner.Heal(180f); target.TakeDamage((100f+EquipmentDamageBonus)*DamageMultiplier,owner); }
-            else if (heroId=="kael") { target.TakeDamage((230f+EquipmentDamageBonus)*DamageMultiplier,owner); }
+            else if (heroId=="kael") { HeroAbilityVFX.PlayBasicAttack(heroId,transform.position,target.transform.position); target.TakeDamage((230f+EquipmentDamageBonus)*DamageMultiplier,owner); }
             else { transform.position=Vector3.MoveTowards(transform.position,target.transform.position,2f); target.TakeDamage((180f+EquipmentDamageBonus)*DamageMultiplier,owner); }
             HeroAbilityVFX.Play(heroId,0,transform.position,1.4f);
         }
