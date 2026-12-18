@@ -38,6 +38,7 @@ namespace LegendsOfHeroes.Arena
             if(character.GetComponent<HeroProgression>()==null) character.AddComponent<HeroProgression>();
             if(GetComponent<EquipmentShopHUD>()==null) gameObject.AddComponent<EquipmentShopHUD>();
             if(GetComponent<MatchHUD>()==null) gameObject.AddComponent<MatchHUD>();
+            if(GetComponent<CombatFeedbackHUD>()==null) gameObject.AddComponent<CombatFeedbackHUD>();
 
             SpawnBot("Blue Bot 2",new Vector3(-3,0,-39),"bram",CombatTeam.Blue,new Vector3(43,0,35));
             SpawnBot("Blue Bot 3",new Vector3(3,0,-39),"lyra",CombatTeam.Blue,new Vector3(43,0,-35));
