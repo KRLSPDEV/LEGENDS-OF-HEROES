@@ -32,7 +32,9 @@ namespace LegendsOfHeroes.Arena
             playerCombat.Configure(CombatTeam.Blue,1400f);
             HeroCombat combat=character.GetComponent<HeroCombat>();
             if(combat==null) combat=character.AddComponent<HeroCombat>();
-            combat.Configure(heroId);\n            if(character.GetComponent<MatchEquipmentSystem>()==null) character.AddComponent<MatchEquipmentSystem>();\n            if(GetComponent<EquipmentShopHUD>()==null) gameObject.AddComponent<EquipmentShopHUD>();
+            combat.Configure(heroId);
+            if(character.GetComponent<MatchEquipmentSystem>()==null) character.AddComponent<MatchEquipmentSystem>();
+            if(GetComponent<EquipmentShopHUD>()==null) gameObject.AddComponent<EquipmentShopHUD>();
 
             SpawnBot("Blue Bot 2",new Vector3(-3,0,-39),"bram",CombatTeam.Blue,new Vector3(0,0,35));
             SpawnBot("Blue Bot 3",new Vector3(3,0,-39),"lyra",CombatTeam.Blue,new Vector3(0,0,35));
