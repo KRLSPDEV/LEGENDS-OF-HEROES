@@ -4,30 +4,46 @@ Original 3D mobile MOBA made with Unity and C#.
 
 ## Targets
 - Android phones and tablets, landscape orientation
-- Touch-first UI and controls
-- Offline practice against AI; online multiplayer planned
-- Stylized, detailed 3D art with non-blocky heroes and environments
+- Touch-first controls
+- Offline practice foundation; online multiplayer is planned
+- Original stylized fantasy heroes and environments
 
-## Current source foundation
-- Local prototype wallet (Gold, Tickets, Hero Fragments)
-- Hero/cosmetic shop catalog and purchase flow
-- Daily login reward and mission progress/claim logic
-- Five original hero definitions: Auren, Nyx, Bram, Lyra, and Kael
-- Hero selection tab with locally persisted selection and shop ownership checks
-- Practice arena movement controller and Android touch HUD (left movement stick, right camera drag, three ability input buttons)
-- Editor scene generators for the lobby and practice arena
+## Implemented prototype systems
+- Local prototype wallet, hero/cosmetic shop, daily rewards and missions
+- Five original hero definitions: Auren, Nyx, Bram, Lyra and Kael
+- Home, Heroes, Shop and Events hub screens
+- Practice arena movement and Android touch HUD
+- Basic attack input and three hero-specific ability slots
+- Combatant health, team filtering, damage, healing and timed respawn
+- Three red-team training rivals in the practice arena
+- Cooldowns for basic attacks and skills
+- Runtime smooth-shape hero visual fallback (rounded forms, no cube/block character primitives); authored prefabs can replace these
 
-These are local prototype systems, not a finished online service. Do not use local PlayerPrefs for competitive currency or purchases in production. Server-authoritative accounts, purchases, matchmaking, and multiplayer are not implemented.
+## Combat prototype
+- Basic Attack: automatically selects the nearest living enemy in range.
+- Skill 1: hero-specific single-target move, strike or support action.
+- Skill 2: area damage/support around the selected enemy.
+- Ultimate: larger area effect with a longer cooldown.
+- Auren: forward rush / impact / wide burst.
+- Nyx: shadow lunge / multi-target burst / high-damage finisher.
+- Bram: defensive heal / area strike / team-guardian style heal and burst.
+- Lyra: arcane strike / area magic / large arcane burst.
+- Kael: precision strike / ranged-style burst / heavy volley damage.
+
+This is an early gameplay prototype. The training rivals are stationary targets, not a full enemy AI. Skill effects are currently lightweight visual pulses and gameplay calculations, not final animated VFX. The runtime hero fallback is a simple stylized rounded-mesh stand-in, not a finished rigged AAA character model. Replace it with original, rigged, animated character assets for production quality.
 
 ## Unity setup
-1. Install a Unity LTS release with Android Build Support.
-2. Open this repository as a Unity project.
-3. Create a scene and add the required manager components.
-4. Set Player Settings > Resolution and Presentation > Default Orientation to Landscape.
-5. Build for Android after adding your own original art, scenes, and gameplay.
+1. Open this repository in Unity 2022.3 LTS with Android Build Support installed.
+2. Use **Legends of Heroes → Create Lobby Scene**.
+3. Use **Legends of Heroes → Create Practice Arena Scene**.
+4. Open `Assets/Scenes/Lobby.unity` and press Play.
+5. Select a hero, enter the practice arena, approach a red training rival, then use ATTACK, SKILL 1, SKILL 2 or ULTIMATE.
 
-## Original IP
-Use original heroes, names, maps, models, audio, and branding. Do not copy assets from other games.
+## Not implemented yet
+- Full 5v5 lanes, minions, towers, jungle and match objectives
+- Enemy AI, team bots, matchmaking and online multiplayer
+- Rigged hero animation, production character models, polished ability VFX and sound
+- Server-authoritative accounts, currency, purchases and progression
+- Android APK export
 
-## Status
-Early C# source foundation. The generated practice arena is a controller/UI test space, not a complete MOBA match. Hero models, ability effects, minions, towers, combat, AI opponents, matchmaking, and network multiplayer are still outstanding. Not yet compiled, tested, or exported as an APK.
+The code has not been compiled or tested in Unity in this environment, and no APK has been exported. Local PlayerPrefs are prototype-only and must not be used for competitive or real-money transactions.
