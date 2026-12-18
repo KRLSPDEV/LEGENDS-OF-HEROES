@@ -84,3 +84,7 @@ The generated fallback heroes now use articulated capsule-based arm and leg asse
 ## Hero-specific ability effects
 
 The three skill slots now trigger lightweight procedural visual effects. Each hero has a distinct spell color, with an expanding ground ring and burst particles. Nyx's first skill adds a shadow-rift slash, while Lyra's ultimate adds arcane marker pillars. Effects self-clean after a short duration to limit scene clutter. These are prototype VFX built from Unity runtime components; final authored effects, pooling, and Android GPU profiling remain future work.
+
+## Combat animation and attack feedback
+
+Basic attacks now show short melee arcs for Auren, Nyx, and Bram, while Kael and Lyra launch lightweight visual projectiles. Skill 1 for Kael and Lyra also displays a projectile cue. Combatants with `HeroAnimationDriver` play a brief hit reaction when damaged. Damage remains handled by the existing combat system; these visuals are feedback only. Projectile timing is not yet synchronized with authoritative hit validation, and the system still needs Unity compilation, pooled effects, and Android profiling.
