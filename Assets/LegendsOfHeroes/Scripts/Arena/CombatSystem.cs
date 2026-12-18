@@ -65,7 +65,7 @@ namespace LegendsOfHeroes.Arena
             if (target==null) return;
             nextAttack=Time.time+attackCooldown;
             Face(target.transform.position);
-            target.TakeDamage(attackDamage);
+            target.TakeDamage(attackDamage * DamageMultiplier);
             Debug.Log(heroId+" basic attack hit "+target.name);
         }
         public void UseSkill(int slot)
@@ -81,24 +81,24 @@ namespace LegendsOfHeroes.Arena
         }
         private void SkillOne(Combatant target)
         {
-            if (heroId=="nyx") { transform.position=Vector3.MoveTowards(transform.position,target.transform.position,2.4f); target.TakeDamage(210f); }
-            else if (heroId=="lyra") { target.TakeDamage(190f); }
-            else if (heroId=="bram") { owner.Heal(180f); target.TakeDamage(100f); }
-            else if (heroId=="kael") { target.TakeDamage(230f); }
-            else { transform.position=Vector3.MoveTowards(transform.position,target.transform.position,2f); target.TakeDamage(180f); }
+            if (heroId=="nyx") { transform.position=Vector3.MoveTowards(transform.position,target.transform.position,2.4f); target.TakeDamage(210f*DamageMultiplier); }
+            else if (heroId=="lyra") { target.TakeDamage(190f*DamageMultiplier); }
+            else if (heroId=="bram") { owner.Heal(180f); target.TakeDamage(100f*DamageMultiplier); }
+            else if (heroId=="kael") { target.TakeDamage(230f*DamageMultiplier); }
+            else { transform.position=Vector3.MoveTowards(transform.position,target.transform.position,2f); target.TakeDamage(180f*DamageMultiplier); }
             SpawnPulse(transform.position, heroId=="lyra"?new Color(.25f,.75f,1f):new Color(.95f,.65f,.2f),1.4f);
         }
         private void SkillTwo(Combatant target)
         {
             float damage=heroId=="kael"?260f:heroId=="lyra"?240f:heroId=="nyx"?220f:heroId=="bram"?120f:200f;
-            foreach (Combatant enemy in EnemiesInRadius(target.transform.position,3.5f)) enemy.TakeDamage(damage);
+            foreach (Combatant enemy in EnemiesInRadius(target.transform.position,3.5f)) enemy.TakeDamage(damage*DamageMultiplier);
             if (heroId=="bram") owner.Heal(260f);
             SpawnPulse(target.transform.position, new Color(.35f,.65f,1f),3.5f);
         }
         private void SkillUltimate(Combatant target)
         {
             float damage=heroId=="lyra"?520f:heroId=="nyx"?460f:heroId=="kael"?430f:heroId=="bram"?280f:390f;
-            foreach (Combatant enemy in EnemiesInRadius(target.transform.position,5f)) enemy.TakeDamage(damage);
+            foreach (Combatant enemy in EnemiesInRadius(target.transform.position,5f)) enemy.TakeDamage(damage*DamageMultiplier);
             if (heroId=="bram") owner.Heal(420f);
             SpawnPulse(target.transform.position, new Color(.7f,.35f,1f),5f);
         }
