@@ -125,6 +125,15 @@ The hero showcase now previews the currently equipped skin. Each of the five ori
 The skin system supports Default, Celestial, Epic, Collector, and Event tiers for all five current heroes. Epic skins cost 599 Diamonds. Collector and Event skins are reserved for limited-time event rewards and are not directly purchasable. No event-token grind or event-progression track is included. Celestial skins are never sold and unlock only after reaching hero mastery level 10. The hub shop uses Diamonds for heroes and Epic cosmetics; match-only equipment gold remains separate. These are procedural recolor-and-particle prototypes, not unique authored 3D meshes or bespoke animations. Currency, ownership, event progress, and mastery are local prototype data, not server-managed live services.
 
 
+## Celestial lucky draw
+
+Each roll costs 50 demo Diamonds and randomly awards one reward:
+- 1 Celestial Coin (20%), 3 (18%), 4 (16%), 5 (14%), 9 (10%), or 10 (8%).
+- Emotes: Victory Salute (5%), Mystic Laugh (3%), or MVP Spotlight (2%).
+- Recall effects: Celestial Return (1%), Starlight Gate (1%), or Royal Portal (2%).
+
+Duplicate cosmetic drops convert into 5 Celestial Coins. Celestial hero skins are redeemed separately for 1,500 Celestial Coins. These are local prototype probabilities and ownership records; no real-money transactions are involved.
+
 ## Skin signature combat effects
 
 Equipped skins now add a matching cosmetic accent during play: a small colored impact burst on basic attacks, a larger expanding signature ring and particle burst when using skills, and a more noticeable elimination flourish when the player defeats an enemy. Epic effects use violet, Collector effects use gold, Event effects use emerald, and Celestial effects use cyan; default heroes use their individual hero accent colors. The effects are cosmetic and do not change hit detection, damage, cooldowns, or gameplay balance. Effects are short-lived and rate-limited to reduce clutter and mobile overhead. These are procedural Unity particle and line-renderer prototypes; visual tuning, pooling, sound design, and Android GPU profiling still require Unity testing.
