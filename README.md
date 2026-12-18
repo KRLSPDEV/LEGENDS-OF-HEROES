@@ -18,7 +18,7 @@ Original 3D mobile MOBA made with Unity and C#.
 - Combatant health, team filtering, damage, healing and timed respawn
 - Three red-team training rivals in the practice arena
 - MLBB-style three-lane objective prototype: timed minion waves (melee and ranged), lane turrets with minion-priority targeting, and protected team cores
-- Neutral jungle camps, Azure/Crimson Sentinel camps, Turtle and Lord bosses with aggro, attacks and respawn timers
+- Neutral jungle camps, Azure/Crimson Sentinel camps, Turtle and Lord bosses with aggro, attacks and respawn timers\n- Jungle objective rewards: Sentinel damage/movement buffs and Turtle team-wide temporary combat buff; rewards go to the nearest living hero's team when an objective is defeated\n- Lord lane-pressure prototype that advances along a configured lane path and damages nearby opposing units/structures\n- Offline 5v5 practice roster: player plus four allied bots against five enemy bots, with basic lane movement, target acquisition, attacks and ability use
 - Minion movement along lane waypoints, automatic minion combat, turret health and core health
 - Cooldowns for basic attacks and skills
 - Runtime smooth-shape hero visual fallback (rounded forms, no cube/block character primitives); authored prefabs can replace these
@@ -34,7 +34,7 @@ Original 3D mobile MOBA made with Unity and C#.
 - Lyra: arcane strike / area magic / large arcane burst.
 - Kael: precision strike / ranged-style burst / heavy volley damage.
 
-This is an early gameplay prototype. The training rivals are stationary targets, not a full enemy AI. The practice arena is an original MOBA-style map prototype; it is not a recreation of another game's map or assets. Skill effects are currently lightweight visual pulses and gameplay calculations, not final animated VFX. The runtime hero fallback is a simple stylized rounded-mesh stand-in, not a finished rigged AAA character model. Replace it with original, rigged, animated character assets for production quality.
+This is an early gameplay prototype. The practice arena now includes simple 5v5 bots, but their decision-making and lane strategy are basic prototypes, not competitive AI. The practice arena is an original MOBA-style map prototype; it is not a recreation of another game's map or assets. Skill effects are currently lightweight visual pulses and gameplay calculations, not final animated VFX. The runtime hero fallback is a simple stylized rounded-mesh stand-in, not a finished rigged AAA character model. Replace it with original, rigged, animated character assets for production quality.
 
 ## Unity setup
 1. Open this repository in Unity 2022.3 LTS with Android Build Support installed.
