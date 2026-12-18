@@ -68,3 +68,7 @@ This is an early gameplay prototype. The code has not been compiled or tested in
 ## Scaling lane waves
 
 Practice matches now spawn four minions per lane for each team every 25 seconds. Every third wave adds a slower, tougher siege minion that deals increased structure pressure. Minion health and damage gradually scale with wave number (capped), so later waves become more threatening without immediately overwhelming the opening minutes. This remains an offline prototype system; wave balance and pathing still need Unity playtesting.
+
+## Improved practice-match bot AI
+
+Offline 5v5 bots now receive separate lane destinations instead of all marching toward the same point. Bots acquire nearby enemies, prioritize heroes in local skirmishes, assist when an enemy threatens an allied structure, use skills more often during combat, and retreat toward their spawn area at low health. They recover health near home and rejoin the lane after recovering. This is prototype decision-making, not server-authoritative competitive AI; bot pathing, lane assignment, and combat balance still require Unity playtesting.
