@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace LegendsOfHeroes.Arena
 {
-    public enum CombatTeam { Blue, Red }
+    public enum CombatTeam { Blue, Red, Neutral }
 
     public sealed class Combatant : MonoBehaviour
     {
