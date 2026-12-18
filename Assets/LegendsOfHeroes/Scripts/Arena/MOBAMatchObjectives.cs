@@ -81,8 +81,8 @@ namespace LegendsOfHeroes.Arena
                 lane.BlueTowers.Add(CreateTower(laneName + " Blue Turret", path[p], CombatTeam.Blue));
                 lane.RedTowers.Add(CreateTower(laneName + " Red Turret", path[path.Length - 1 - p], CombatTeam.Red));
             }
-            lane.BlueCore = CreateCore(laneName + " Blue Core", path[0] + new Vector3(0,0,-1.5f), CombatTeam.Blue);
-            lane.RedCore = CreateCore(laneName + " Red Core", path[path.Length-1] + new Vector3(0,0,1.5f), CombatTeam.Red);
+             lane.BlueCore = CreateCore(laneName + " Blue Core", path[0] + new Vector3(0,0,-1.5f), CombatTeam.Blue, lane.BlueTowers);
+            lane.RedCore = CreateCore(laneName + " Red Core", path[path.Length-1] + new Vector3(0,0,1.5f), CombatTeam.Red, lane.RedTowers);
             lanes.Add(lane);
         }
 
@@ -100,7 +100,7 @@ namespace LegendsOfHeroes.Arena
             return c;
         }
 
-        private Combatant CreateCore(string label, Vector3 position, CombatTeam team)
+        private Combatant CreateCore(string label, Vector3 position, CombatTeam team, List<Combatant> protectingTowers)
         {
             GameObject root = new GameObject(label);
             root.transform.SetParent(unitsRoot);
@@ -109,7 +109,7 @@ namespace LegendsOfHeroes.Arena
             Primitive(PrimitiveType.Sphere, "Nexus crystal", root.transform, new Vector3(0,1.8f,0), new Vector3(2f,3f,2f), team==CombatTeam.Blue?blueMat:redMat);
             Combatant c = root.AddComponent<Combatant>();
             c.Configure(team, 9000f, false, false);
-            root.AddComponent<MOBAStructure>();
+            root.AddComponent<MOBAStructure>().ConfigureCore(protectingTowers);
             return c;
         }
 
@@ -149,6 +149,8 @@ namespace LegendsOfHeroes.Arena
             foreach (Combatant c in FindObjectsOfType<Combatant>())
             {
                 if (c==null || c.Team==seeker.Team || !c.IsAlive || c.GetComponent<MOBAStructure>()==null && c.GetComponent<MOBAMinion>()==null && c.GetComponent<HeroCombat>()==null) continue;
+                MOBAStructure structure=c.GetComponent<MOBAStructure>();
+                if(structure!=null && !structure.CanBeTargeted) continue;
                 float d=Vector3.Distance(seeker.transform.position,c.transform.position);
                 if(d<bestDistance){best=c;bestDistance=d;}
             }
@@ -180,7 +182,18 @@ namespace LegendsOfHeroes.Arena
     {
         [SerializeField] private float attackRange=8.5f, damage=170f, attackInterval=1.1f;
         private Combatant owner;
+        private List<Combatant> protectingTowers;
         private float nextAttack;
+        public bool CanBeTargeted
+        {
+            get
+            {
+                if(protectingTowers==null) return true;
+                foreach(Combatant tower in protectingTowers) if(tower!=null && tower.IsAlive) return false;
+                return true;
+            }
+        }
+        public void ConfigureCore(List<Combatant> towers) { protectingTowers=towers; }
         private void Awake(){owner=GetComponent<Combatant>();}
         private void Update()
         {
@@ -189,6 +202,8 @@ namespace LegendsOfHeroes.Arena
             foreach(Combatant c in FindObjectsOfType<Combatant>())
             {
                 if(c==owner||c.Team==owner.Team||!c.IsAlive)continue;
+                MOBAStructure structure=c.GetComponent<MOBAStructure>();
+                if(structure!=null && !structure.CanBeTargeted)continue;
                 // Turrets prioritize minions; heroes are valid only when no minion is in range.
                 if(c.GetComponent<MOBAStructure>()!=null)continue;
                 float d=Vector3.Distance(transform.position,c.transform.position);
