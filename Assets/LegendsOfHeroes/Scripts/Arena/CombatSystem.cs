@@ -33,6 +33,7 @@ namespace LegendsOfHeroes.Arena
             if (!IsAlive || amount <= 0f) return;
             float reduced = amount * (100f / (100f + Mathf.Max(0f, EquipmentDefense)));
             health = Mathf.Max(0f, health-reduced);
+            CombatFeedbackHUD.ShowDamage(transform.position + Vector3.up * 2.1f, Mathf.RoundToInt(reduced), source != null && source.Team == team);
             HeroAnimationDriver hitAnimation=GetComponent<HeroAnimationDriver>();
             if(hitAnimation!=null) hitAnimation.PlayHit();
             HealthChanged?.Invoke(health,MaxHealth);
