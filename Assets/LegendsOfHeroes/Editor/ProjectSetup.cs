@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using LegendsOfHeroes.UI;
 using LegendsOfHeroes.Arena;
+using LegendsOfHeroes.Heroes;
 
 namespace LegendsOfHeroes.EditorTools
 {
@@ -70,6 +71,7 @@ namespace LegendsOfHeroes.EditorTools
             GameObject spawn = new GameObject("Hero Spawn Point");
             spawn.transform.position = new Vector3(0f, 0.2f, 0f);
             GameObject bootstrap = new GameObject("Practice Arena Bootstrap");
+            bootstrap.AddComponent<HeroRoster>();
             PracticeArenaBootstrap spawner = bootstrap.AddComponent<PracticeArenaBootstrap>();
             bootstrap.AddComponent<PracticeTouchControls>();
             var spawnField = typeof(PracticeArenaBootstrap).GetField("spawnPoint",
