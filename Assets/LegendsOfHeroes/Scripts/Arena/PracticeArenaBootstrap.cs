@@ -34,6 +34,7 @@ namespace LegendsOfHeroes.Arena
             if(combat==null) combat=character.AddComponent<HeroCombat>();
             combat.Configure(heroId);
             if(character.GetComponent<MatchEquipmentSystem>()==null) character.AddComponent<MatchEquipmentSystem>();
+            if(character.GetComponent<HeroProgression>()==null) character.AddComponent<HeroProgression>();
             if(GetComponent<EquipmentShopHUD>()==null) gameObject.AddComponent<EquipmentShopHUD>();
             if(GetComponent<MatchHUD>()==null) gameObject.AddComponent<MatchHUD>();
 
