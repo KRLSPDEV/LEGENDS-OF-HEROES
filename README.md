@@ -17,7 +17,8 @@ Original 3D mobile MOBA made with Unity and C#.
 - Basic attack input and three hero-specific ability slots
 - Combatant health, team filtering, damage, healing and timed respawn
 - Three red-team training rivals in the practice arena
-- MLBB-style three-lane objective prototype: timed minion waves (melee and ranged), lane turrets with minion-priority targeting, and team cores
+- MLBB-style three-lane objective prototype: timed minion waves (melee and ranged), lane turrets with minion-priority targeting, and protected team cores
+- Neutral jungle camps, Azure/Crimson Sentinel camps, Turtle and Lord bosses with aggro, attacks and respawn timers
 - Minion movement along lane waypoints, automatic minion combat, turret health and core health
 - Cooldowns for basic attacks and skills
 - Runtime smooth-shape hero visual fallback (rounded forms, no cube/block character primitives); authored prefabs can replace these
@@ -43,7 +44,7 @@ This is an early gameplay prototype. The training rivals are stationary targets,
 5. Select a hero, enter the practice arena, approach a red training rival, then use ATTACK, SKILL 1, SKILL 2 or ULTIMATE.
 
 ## Not implemented yet
-- Full 5v5 team roster and lane assignment, jungle monster camps, Turtle/Lord objectives, and polished match HUD
+- Full 5v5 team roster and lane assignment, polished match HUD, and complete jungle buff/reward effects
 - Advanced turret aggro rules, minion wave balancing, and victory/defeat flow
 - Enemy AI, team bots, matchmaking and online multiplayer
 - Rigged hero animation, production character models, polished ability VFX and sound
