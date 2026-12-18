@@ -34,6 +34,11 @@ namespace LegendsOfHeroes.Heroes
             if (heroes == null || heroes.Length == 0) BuildDefaultRoster();
         }
 
+        private void OnValidate()
+        {
+            if (heroes == null || heroes.Length == 0) BuildDefaultRoster();
+        }
+
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
