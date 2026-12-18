@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 using LegendsOfHeroes.Economy;
 using LegendsOfHeroes.Shop;
 using LegendsOfHeroes.Events;
+using LegendsOfHeroes.Heroes;
 
 namespace LegendsOfHeroes.UI
 {
@@ -16,6 +17,7 @@ namespace LegendsOfHeroes.UI
         private PlayerWallet wallet;
         private ShopSystem shop;
         private GameEventsManager eventsManager;
+        private HeroRoster heroRoster;
         private Text title;
         private Text balances;
         private RectTransform content;
@@ -27,6 +29,8 @@ namespace LegendsOfHeroes.UI
             if (wallet == null) wallet = new GameObject("PlayerWallet").AddComponent<PlayerWallet>();
             shop = FindObjectOfType<ShopSystem>();
             if (shop == null) shop = new GameObject("ShopSystem").AddComponent<ShopSystem>();
+            heroRoster = FindObjectOfType<HeroRoster>();
+            if (heroRoster == null) heroRoster = new GameObject("HeroRoster").AddComponent<HeroRoster>();
             eventsManager = FindObjectOfType<GameEventsManager>();
             if (eventsManager == null) eventsManager = new GameObject("GameEventsManager").AddComponent<GameEventsManager>();
         }
@@ -68,12 +72,12 @@ namespace LegendsOfHeroes.UI
             balances.rectTransform.offsetMin = Vector2.zero;
             balances.rectTransform.offsetMax = Vector2.zero;
 
-            string[] tabs = { "HOME", "SHOP", "EVENTS" };
+            string[] tabs = { "HOME", "HEROES", "SHOP", "EVENTS" };
             for (int i = 0; i < tabs.Length; i++)
             {
                 int index = i;
-                Button button = CreateButton(canvas.transform, tabs[i], new Vector2(0.04f + i * 0.13f, 0.75f), new Vector2(0.16f + i * 0.13f, 0.83f));
-                button.onClick.AddListener(() => { if (index == 0) ShowHome(); else if (index == 1) ShowShop(); else ShowEvents(); });
+                Button button = CreateButton(canvas.transform, tabs[i], new Vector2(0.04f + i * 0.115f, 0.75f), new Vector2(0.145f + i * 0.115f, 0.83f));
+                button.onClick.AddListener(() => { if (index == 0) ShowHome(); else if (index == 1) ShowHeroes(); else if (index == 2) ShowShop(); else ShowEvents(); });
             }
 
             Image contentBackground = CreateImage(canvas.transform, "Content Panel", new Color(0.075f, 0.09f, 0.16f, 0.96f));
@@ -91,6 +95,34 @@ namespace LegendsOfHeroes.UI
             AddLine("Welcome, Hero", 30, 90);
             AddLine("Your journey begins in the Arena.", 20, 35);
             AddLine("Choose SHOP to unlock heroes and cosmetics, or EVENTS to earn rewards.", 18, -15);
+        }
+
+        private void ShowHeroes()
+        {
+            ClearContent();
+            SetHeader();
+            AddLine("CHOOSE YOUR HERO", 26, 42);
+            AddLine("Selected: " + heroRoster.SelectedHeroId.ToUpperInvariant(), 16, 82);
+            HeroDefinition[] roster = heroRoster.Heroes;
+            for (int i = 0; i < roster.Length; i++)
+            {
+                HeroDefinition hero = roster[i];
+                int y = 128 + i * 88;
+                Image card = CreateImage(content, "Hero Card " + hero.displayName, new Color(0.11f, 0.14f, 0.23f, 1f));
+                RectTransform cardRt = card.rectTransform;
+                cardRt.anchorMin = new Vector2(0.035f, 1f); cardRt.anchorMax = new Vector2(0.965f, 1f);
+                cardRt.pivot = new Vector2(0.5f, 1f); cardRt.anchoredPosition = new Vector2(0, -y); cardRt.sizeDelta = new Vector2(0, 76);
+                Image accent = CreateImage(card.transform, "Role Accent", hero.accent);
+                accent.rectTransform.anchorMin = new Vector2(0, 0); accent.rectTransform.anchorMax = new Vector2(0, 1);
+                accent.rectTransform.sizeDelta = new Vector2(7, 0); accent.rectTransform.anchoredPosition = Vector2.zero;
+                string state = heroRoster.IsSelected(hero.id) ? "SELECTED" : (hero.goldCost == 0 ? "FREE" : hero.goldCost + " GOLD");
+                Text info = CreateText(card.transform, hero.displayName + "  •  " + hero.role.ToString().ToUpperInvariant() + "  •  " + state + "\n" + hero.tagline + "  |  " + hero.abilitySummary, 14, TextAnchor.MiddleLeft);
+                info.rectTransform.anchorMin = new Vector2(0.04f, 0); info.rectTransform.anchorMax = new Vector2(0.76f, 1);
+                info.rectTransform.offsetMin = new Vector2(8, 0); info.rectTransform.offsetMax = Vector2.zero;
+                Button select = CreateButton(card.transform, heroRoster.IsSelected(hero.id) ? "ACTIVE" : "SELECT", new Vector2(0.79f, 0.18f), new Vector2(0.97f, 0.82f));
+                select.interactable = !heroRoster.IsSelected(hero.id) && (hero.goldCost == 0 || shop.IsOwned(hero.id));
+                select.onClick.AddListener(() => { heroRoster.Select(hero.id); ShowHeroes(); });
+            }
         }
 
         private void ShowShop()
