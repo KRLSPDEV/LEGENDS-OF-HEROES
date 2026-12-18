@@ -12,6 +12,10 @@ Original 3D mobile MOBA made with Unity and C#.
 - Local prototype wallet (Gold, Tickets, Hero Fragments)
 - Hero/cosmetic shop catalog and purchase flow
 - Daily login reward and mission progress/claim logic
+- Five original hero definitions: Auren, Nyx, Bram, Lyra, and Kael
+- Hero selection tab with locally persisted selection and shop ownership checks
+- Practice arena movement controller and Android touch HUD (left movement stick, right camera drag, three ability input buttons)
+- Editor scene generators for the lobby and practice arena
 
 These are local prototype systems, not a finished online service. Do not use local PlayerPrefs for competitive currency or purchases in production. Server-authoritative accounts, purchases, matchmaking, and multiplayer are not implemented.
 
@@ -26,4 +30,4 @@ These are local prototype systems, not a finished online service. Do not use loc
 Use original heroes, names, maps, models, audio, and branding. Do not copy assets from other games.
 
 ## Status
-Early C# source foundation. Not yet compiled, tested, or exported as an APK.
+Early C# source foundation. The generated practice arena is a controller/UI test space, not a complete MOBA match. Hero models, ability effects, minions, towers, combat, AI opponents, matchmaking, and network multiplayer are still outstanding. Not yet compiled, tested, or exported as an APK.
