@@ -5,7 +5,7 @@ namespace LegendsOfHeroes.Heroes
     /// <summary>Lightweight procedural third-person animation for the generated hero rigs.</summary>
     public sealed class HeroAnimationDriver : MonoBehaviour
     {
-        private Transform armL, armR, legL, legR, weapon;
+        private Transform armL, armR, legL, legR, weapon, torso;
         private Vector3 lastPosition;
         private float gait, attackPulse, skillPulse;
         private void Awake()
@@ -15,6 +15,7 @@ namespace LegendsOfHeroes.Heroes
             legL=transform.Find("Leg L Pivot");
             legR=transform.Find("Leg R Pivot");
             weapon=transform.Find("Weapon Grip");
+            torso=transform.Find("Tunic");
             lastPosition=transform.position;
         }
         private void Update()
@@ -30,7 +31,7 @@ namespace LegendsOfHeroes.Heroes
             SetRotation(armR,new Vector3(-8f+swing*.55f,0,5f));
             SetRotation(legL,new Vector3(swing,0,0));
             SetRotation(legR,new Vector3(-swing,0,0));
-            transform.localPosition+=Vector3.up*(idle*.0007f);
+            if(torso!=null) torso.localPosition=new Vector3(0,1.12f+idle*.006f,0);
             if(attackPulse>0f)
             {
                 attackPulse=Mathf.MoveTowards(attackPulse,0f,Time.deltaTime*4.5f);
