@@ -277,7 +277,7 @@ namespace LegendsOfHeroes.UI
 
         private void SetHeader()
         {
-            balances.text = "GOLD  " + wallet.Gold + "     TICKETS  " + wallet.Tickets + "     FRAGMENTS  " + wallet.HeroFragments;
+            balances.text = "DIAMONDS  " + wallet.Diamonds + "     FRAGMENTS  " + wallet.HeroFragments;
         }
 
         private void ClearContent()
