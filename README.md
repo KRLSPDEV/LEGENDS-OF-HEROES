@@ -108,3 +108,8 @@ The HUB > HEROES page now includes a live rotating 3D preview of the currently s
 ## Hero roster filters and ability details
 
 The HUB > HEROES screen now has role filters for All, Vanguard, Assassin, Guardian, Mage, and Marksman. Each hero card has a VIEW action that updates the 3D showcase without changing the saved selection, and SELECT remains available only for free or owned heroes. The preview panel displays a short description of each hero's three current prototype abilities.
+
+
+## Hero mastery progression
+
+Each hero has independent, locally saved mastery XP and a mastery level from 1 to 10. Completing a practice match awards mastery XP based on match duration, the player's match level, and a victory bonus. The match result panel shows the earned XP, and the hero showcase displays that hero's mastery level and progress toward the next level. This is a local prototype progression system; it is not server-authoritative or synchronized between devices.
