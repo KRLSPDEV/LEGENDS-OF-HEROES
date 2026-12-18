@@ -83,6 +83,9 @@ namespace LegendsOfHeroes.Arena
         private readonly float[] skillCooldowns = { 7f, 11f, 30f };
         private readonly float[] nextSkills = new float[3];
         private string heroId = "auren";
+        private Combatant lockedTarget;
+        public string LockedTargetName => lockedTarget != null && lockedTarget.IsAlive ? lockedTarget.name : "AUTO TARGET";
+        public Combatant LockedTarget => lockedTarget != null && lockedTarget.IsAlive ? lockedTarget : null;
         public string HeroId => heroId;
         public float GetSkillCooldownRemaining(int slot)
         {
@@ -96,10 +99,36 @@ namespace LegendsOfHeroes.Arena
         }
         private void Awake() { owner=GetComponent<Combatant>(); }
         public void Configure(string id) { heroId=string.IsNullOrEmpty(id)?"auren":id.ToLowerInvariant(); }
+        public void CycleTarget()
+        {
+            var candidates = new System.Collections.Generic.List<Combatant>();
+            foreach (Combatant candidate in FindObjectsOfType<Combatant>())
+            {
+                if (candidate == owner || candidate.Team == owner.Team || !candidate.IsAlive) continue;
+                MOBAStructure structure = candidate.GetComponent<MOBAStructure>();
+                if (structure != null && !structure.CanBeTargeted) continue;
+                if (Vector3.Distance(transform.position, candidate.transform.position) <= 18f) candidates.Add(candidate);
+            }
+            candidates.Sort((a,b) =>
+                Vector3.Distance(transform.position,a.transform.position).CompareTo(
+                Vector3.Distance(transform.position,b.transform.position)));
+            if (candidates.Count == 0) { lockedTarget = null; return; }
+            int current = candidates.IndexOf(lockedTarget);
+            lockedTarget = candidates[(current + 1) % candidates.Count];
+        }
+        private Combatant FindPreferredTarget(float range)
+        {
+            if (lockedTarget != null && lockedTarget.IsAlive &&
+                lockedTarget.Team != owner.Team &&
+                Vector3.Distance(transform.position,lockedTarget.transform.position) <= range)
+                return lockedTarget;
+            lockedTarget = null;
+            return FindTarget(range);
+        }
         public void BasicAttack()
         {
             if (!owner.IsAlive || Time.time < nextAttack) return;
-            Combatant target=FindTarget(attackRange+0.6f);
+            Combatant target=FindPreferredTarget(attackRange+0.6f);
             if (target==null) return;
             MatchEquipmentSystem equipment=GetComponent<MatchEquipmentSystem>();
             float speedBonus=equipment!=null?equipment.AttackSpeedBonus:0f;
@@ -113,7 +142,7 @@ namespace LegendsOfHeroes.Arena
         public void UseSkill(int slot)
         {
             if (slot<0 || slot>2 || !owner.IsAlive || Time.time<nextSkills[slot]) return;
-            Combatant target=FindTarget(slot==0?5.5f:8f);
+            Combatant target=FindPreferredTarget(slot==0?5.5f:8f);
             if (target==null) return;
             nextSkills[slot]=Time.time+skillCooldowns[slot];
             Face(target.transform.position);
