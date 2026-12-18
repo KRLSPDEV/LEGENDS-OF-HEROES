@@ -272,8 +272,8 @@ LAST STAND • Powerful area strike.";
         {
             ClearContent();
             SetHeader();
-            AddLine("LIVE EVENT REWARDS  •  TOKENS: " + wallet.EventTokens, 26, 105);
-            AddLine("Collector: 500 event tokens • Event: 100 event tokens.", 13, 145);
+            AddLine("LIMITED-TIME SKINS ARE EVENT-EXCLUSIVE REWARDS.", 22, 105);
+            AddLine("Collector and Event skins are not directly purchasable.", 13, 145);
             AddLine("Celestial Draw: 50 Diamonds per roll • receive 1–10 Celestial Coins.", 13, 170);
             AddLine("Redeem a Celestial skin for 1,500 Celestial Coins.", 13, 195);
             Button roll = CreateButton(content, "ROLL CELESTIAL DRAW  •  50 DIAMONDS", new Vector2(.04f,1f), new Vector2(.48f,1f));
@@ -284,23 +284,14 @@ LAST STAND • Powerful area strike.";
             string celestialHero = heroRoster.SelectedHeroId;
             redeem.interactable=wallet.CelestialCoins>=1500 && !shop.IsOwned("skin_"+celestialHero+"_celestial");
             redeem.onClick.AddListener(()=>{if(celestialDraw.Redeem(celestialHero,shop)){HeroSkinSystem.Equip(celestialHero,"skin_"+celestialHero+"_celestial");ShowEvents();}});
-            string eventHero = heroRoster.SelectedHeroId;
-            Button eventSkin = CreateButton(content, "EVENT SKIN  •  100 TOKENS", new Vector2(.04f,1f), new Vector2(.48f,1f));
-            eventSkin.GetComponent<RectTransform>().pivot=new Vector2(.5f,1f); eventSkin.GetComponent<RectTransform>().anchoredPosition=new Vector2(0,-185); eventSkin.GetComponent<RectTransform>().sizeDelta=new Vector2(0,54);
-            eventSkin.interactable=wallet.EventTokens>=100 && !shop.IsOwned("skin_"+eventHero+"_event");
-            eventSkin.onClick.AddListener(()=>{if(eventsManager.TryClaimSkinEventReward(eventHero,"event",shop)){HeroSkinSystem.Equip(eventHero,"skin_"+eventHero+"_event");ShowEvents();}});
-            Button collectorSkin = CreateButton(content, "COLLECTOR SKIN  •  500 TOKENS", new Vector2(.52f,1f), new Vector2(.96f,1f));
-            collectorSkin.GetComponent<RectTransform>().pivot=new Vector2(.5f,1f); collectorSkin.GetComponent<RectTransform>().anchoredPosition=new Vector2(0,-185); collectorSkin.GetComponent<RectTransform>().sizeDelta=new Vector2(0,54);
-            collectorSkin.interactable=wallet.EventTokens>=500 && !shop.IsOwned("skin_"+eventHero+"_collector");
-            collectorSkin.onClick.AddListener(()=>{if(eventsManager.TryClaimSkinEventReward(eventHero,"collector",shop)){HeroSkinSystem.Equip(eventHero,"skin_"+eventHero+"_collector");ShowEvents();}});
             Button daily = CreateButton(content, eventsManager.CanClaimDailyReward() ? "CLAIM DAILY REWARD  •  300 DIAMONDS + 1 EVENT TOKEN" : "DAILY REWARD CLAIMED", new Vector2(0.04f, 1f), new Vector2(0.96f, 1f));
             daily.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 1f);
-            daily.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -145);
+            daily.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -105);
             daily.GetComponent<RectTransform>().sizeDelta = new Vector2(0, 58);
             daily.interactable = eventsManager.CanClaimDailyReward();
             daily.onClick.AddListener(() => { eventsManager.TryClaimDailyReward(); ShowEvents(); });
 
-            int y = 340;
+            int y = 220;
             foreach (MissionDefinition mission in eventsManager.Missions)
             {
                 int progress = eventsManager.GetProgress(mission.id);
@@ -319,7 +310,7 @@ LAST STAND • Powerful area strike.";
 
         private void SetHeader()
         {
-            balances.text = "DIAMONDS  " + wallet.Diamonds + "     EVENT TOKENS  " + wallet.EventTokens + "     CELESTIAL COINS  " + wallet.CelestialCoins;
+            balances.text = "DIAMONDS  " + wallet.Diamonds + "     CELESTIAL COINS  " + wallet.CelestialCoins;
         }
 
         private void ClearContent()
