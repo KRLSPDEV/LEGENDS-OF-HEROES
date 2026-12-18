@@ -59,6 +59,9 @@ namespace LegendsOfHeroes.Shop
             catalog.Add(new ShopItem { id = "hero_auren", displayName = "Auren", description = "Vanguard hero", kind = ShopItemKind.Hero, price = 0 });
             catalog.Add(new ShopItem { id = "hero_nyx", displayName = "Nyx", description = "Assassin hero", kind = ShopItemKind.Hero, price = 3200, featured = true });
             catalog.Add(new ShopItem { id = "hero_bram", displayName = "Bram", description = "Guardian hero", kind = ShopItemKind.Hero, price = 2800 });
+            catalog.Add(new ShopItem { id = "hero_lyra", displayName = "Lyra", description = "Mage hero", kind = ShopItemKind.Hero, price = 3000 });
+            catalog.Add(new ShopItem { id = "hero_kael", displayName = "Kael", description = "Marksman hero", kind = ShopItemKind.Hero, price = 3000 });
+            if (PlayerPrefs.GetInt(OwnedPrefix + "hero_auren", 0) == 0) { PlayerPrefs.SetInt(OwnedPrefix + "hero_auren", 1); PlayerPrefs.Save(); }
             catalog.Add(new ShopItem { id = "skin_auren_dawn", displayName = "Dawn Sentinel", description = "Auren cosmetic skin", kind = ShopItemKind.Skin, price = 1800 });
             catalog.Add(new ShopItem { id = "emote_victory", displayName = "Victory Salute", description = "A hero emote", kind = ShopItemKind.Emote, price = 350 });
         }
