@@ -9,6 +9,7 @@ namespace LegendsOfHeroes.Arena
     {
         private float matchStartedAt;
         private bool finished;
+        private int masteryReward;
         private string result = "";
         private Combatant blueCore;
         private Combatant redCore;
@@ -51,8 +52,8 @@ namespace LegendsOfHeroes.Arena
             {
                 bool won = message.StartsWith("BLUE");
                 int playerLevel = progression != null ? progression.Level : 1;
-                int reward = HeroMasterySystem.AwardMatch(hero.HeroId, won, Time.time - matchStartedAt, playerLevel);
-                Debug.Log("Hero mastery +" + reward + " XP for " + hero.HeroId);
+                masteryReward = HeroMasterySystem.AwardMatch(hero.HeroId, won, Time.time - matchStartedAt, playerLevel);
+                Debug.Log("Hero mastery +" + masteryReward + " XP for " + hero.HeroId);
             }
         }
         private void BuildStyles()
@@ -102,6 +103,7 @@ namespace LegendsOfHeroes.Arena
             GUI.Box(new Rect(0, Screen.height * .27f, Screen.width, Screen.height * .42f), GUIContent.none);
             GUI.Label(new Rect(0, Screen.height * .33f, Screen.width, 55f * scale), result, heading);
             GUI.Label(new Rect(0, Screen.height * .33f + 55f * scale, Screen.width, 35f * scale), "Match complete", small);
+            GUI.Label(new Rect(0, Screen.height * .33f + 88f * scale, Screen.width, 30f * scale), "HERO MASTERY  +" + masteryReward + " XP", small);
             float bw = 190f * scale, bh = 48f * scale;
             if (GUI.Button(new Rect((Screen.width - bw) * .5f, Screen.height * .52f, bw, bh), "PLAY AGAIN", button))
             {
