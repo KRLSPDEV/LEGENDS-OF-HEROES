@@ -9,7 +9,7 @@ Original 3D mobile MOBA prototype built with Unity and C#.
 - Original stylized fantasy heroes, environments and game identity
 
 ## Implemented prototype systems
-- Local prototype wallet, hero/cosmetic shop, daily rewards and missions
+- Local prototype Diamond wallet, hero/cosmetic shop, daily rewards and missions
 - Five original heroes: Auren, Nyx, Bram, Lyra and Kael
 - Home, Heroes, Shop and Events hub screens
 - Three-lane fantasy arena generator with sculpted terrain, stone lanes, river, bridges, bases, towers and jungle props
@@ -117,12 +117,12 @@ Each hero has independent, locally saved mastery XP and a mastery level from 1 t
 
 ## Hero skins and cosmetic effects
 
-The hero showcase now previews the currently equipped skin. Each of the five original heroes has a Celestial alternate skin available for 1,500 local demo Gold. Players can unlock it from the hero preview or the shop, equip it, and switch back to the default appearance at any time. Celestial skins recolor armor and clothing and add a lightweight ambient particle effect. The equipped skin is saved locally per hero and is applied to the player's practice-match character. These are prototype palette-based cosmetics, not separate authored 3D character models; ownership and currency are local-only and not server-authoritative.
+The hero showcase now previews the currently equipped skin. Each of the five original heroes has a Celestial alternate skin available for 1,500 local demo Diamonds. Players can unlock it from the hero preview or the shop, equip it, and switch back to the default appearance at any time. Celestial skins recolor armor and clothing and add a lightweight ambient particle effect. The equipped skin is saved locally per hero and is applied to the player's practice-match character. These are prototype palette-based cosmetics, not separate authored 3D character models; ownership and currency are local-only and not server-authoritative.
 
 
 ## Skin rarity tiers
 
-The skin system supports Default, Celestial, Epic, Collector, and Event tiers for all five current heroes. New original cosmetic themes include Solar Paladin / Void Dancer / Ironwood Colossus / Starweaver / Ember Ranger (Epic), Crown of Dawn / Empress of Silence / Verdant Monarch / Celestial Archivist / Golden Tempest (Collector), and Verdant Oath / Moonlit Bloom / Frostguard / Aurora Festival / Festival Firework (Event). Epic skins cost 2,600 Gold, Collector skins cost 10 Tickets, and Event skins cost 4 Tickets. The hero preview provides equip and unlock controls; the shop labels each skin rarity. These are procedural recolor-and-particle prototypes, not unique authored 3D meshes, bespoke animations, or finished premium skin assets. Currency, ownership, and event availability are local prototype data rather than server-managed live events.
+The skin system supports Default, Celestial, Epic, Collector, and Event tiers for all five current heroes. New original cosmetic themes include Solar Paladin / Void Dancer / Ironwood Colossus / Starweaver / Ember Ranger (Epic), Crown of Dawn / Empress of Silence / Verdant Monarch / Celestial Archivist / Golden Tempest (Collector), and Verdant Oath / Moonlit Bloom / Frostguard / Aurora Festival / Festival Firework (Event). The hub shop uses Diamonds for heroes and cosmetics: Celestial skins cost 1,500 Diamonds, Epic skins 2,600 Diamonds, Collector skins 899 Diamonds, and Event skins 399 Diamonds. Match-only equipment gold is a separate temporary match currency. The hero preview provides equip and unlock controls; the shop labels each skin rarity. These are procedural recolor-and-particle prototypes, not unique authored 3D meshes, bespoke animations, or finished premium skin assets. Currency, ownership, and event availability are local prototype data rather than server-managed live events.
 
 
 ## Skin signature combat effects
