@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 
 namespace LegendsOfHeroes.Arena
 {
@@ -47,6 +48,14 @@ namespace LegendsOfHeroes.Arena
             lookArea.offsetMin = Vector2.zero;
             lookArea.offsetMax = Vector2.zero;
             look.gameObject.AddComponent<LookDragInput>();
+
+            Button back = MakeButton(canvas.transform, "BACK TO HUB");
+            RectTransform backRect = back.GetComponent<RectTransform>();
+            backRect.anchorMin = new Vector2(0.03f, 0.93f);
+            backRect.anchorMax = new Vector2(0.03f, 0.93f);
+            backRect.pivot = new Vector2(0f, 0.5f);
+            backRect.sizeDelta = new Vector2(190, 54);
+            back.onClick.AddListener(() => SceneManager.LoadScene("Lobby"));
 
             string[] labels = { "SKILL 1", "SKILL 2", "ULTIMATE" };
             for (int i = 0; i < labels.Length; i++)
