@@ -9,19 +9,31 @@ namespace LegendsOfHeroes.Arena
         [SerializeField] private CombatTeam team;
         [SerializeField] private float maxHealth = 1200f;
         private float health;
+        private bool respawnOnDeath = true;
+        private bool destroyOnDeath;
         public CombatTeam Team => team;
         public float Health => health;
         public float MaxHealth => maxHealth;
         public bool IsAlive => health > 0f;
         public System.Action<float,float> HealthChanged;
         private void Awake() { health = maxHealth; }
-        public void Configure(CombatTeam value, float hp) { team=value; maxHealth=hp; health=hp; }
+        public void Configure(CombatTeam value, float hp) { Configure(value, hp, true, false); }
+        public void Configure(CombatTeam value, float hp, bool canRespawn, bool removeOnDeath)
+        {
+            CancelInvoke(nameof(Respawn)); team=value; maxHealth=hp; health=hp;
+            respawnOnDeath=canRespawn; destroyOnDeath=removeOnDeath;
+            HealthChanged?.Invoke(health,maxHealth);
+        }
         public void TakeDamage(float amount)
         {
             if (!IsAlive || amount <= 0f) return;
             health = Mathf.Max(0f, health-amount);
             HealthChanged?.Invoke(health,maxHealth);
-            if (health <= 0f) Invoke(nameof(Respawn), 5f);
+            if (health <= 0f)
+            {
+                if (destroyOnDeath) Destroy(gameObject, .15f);
+                else if (respawnOnDeath) Invoke(nameof(Respawn), 5f);
+            }
         }
         public void Heal(float amount)
         {
