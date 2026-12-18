@@ -79,6 +79,14 @@ namespace LegendsOfHeroes.Arena
             else if (slot==1) SkillTwo(target);
             else SkillUltimate(target);
         }
+        private float DamageMultiplier
+        {
+            get
+            {
+                MOBATeamBuff buff=GetComponent<MOBATeamBuff>();
+                return buff!=null?buff.DamageMultiplier:1f;
+            }
+        }
         private void SkillOne(Combatant target)
         {
             if (heroId=="nyx") { transform.position=Vector3.MoveTowards(transform.position,target.transform.position,2.4f); target.TakeDamage(210f*DamageMultiplier); }
