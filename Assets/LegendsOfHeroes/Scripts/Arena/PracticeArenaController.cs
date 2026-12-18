@@ -13,6 +13,14 @@ namespace LegendsOfHeroes.Arena
         private HeroCombat combat;
         public void SetMoveInput(Vector2 value)=>moveInput=Vector2.ClampMagnitude(value,1f);
         public void SetLookInput(Vector2 delta)=>lookInput=delta;
+        public void SetAimInput(Vector2 value)
+        {
+            if(combat==null) combat=GetComponent<HeroCombat>();
+            Vector3 forward=Quaternion.Euler(0,yaw,0)*Vector3.forward;
+            Vector3 right=Quaternion.Euler(0,yaw,0)*Vector3.right;
+            Vector3 direction=right*value.x+forward*value.y;
+            if(direction.sqrMagnitude>.12f && combat!=null) combat.SetAimDirection(direction.normalized);
+        }
         private void Awake()
         {
             motor=GetComponent<CharacterController>();
