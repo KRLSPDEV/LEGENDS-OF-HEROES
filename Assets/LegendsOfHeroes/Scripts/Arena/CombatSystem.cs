@@ -13,7 +13,7 @@ namespace LegendsOfHeroes.Arena
         private bool destroyOnDeath;
         public CombatTeam Team => team;
         public float Health => health;
-        public float MaxHealth => maxHealth;
+        public float MaxHealth => maxHealth + EquipmentHealthBonus;\n        private float EquipmentHealthBonus { get { MatchEquipmentSystem e=GetComponent<MatchEquipmentSystem>(); return e!=null?e.MaxHealthBonus:0f; } }\n        private float EquipmentDefense { get { MatchEquipmentSystem e=GetComponent<MatchEquipmentSystem>(); return e!=null?e.DefenseBonus:0f; } }
         public bool IsAlive => health > 0f;
         public System.Action<float,float> HealthChanged;
         private void Awake() { health = maxHealth; }
@@ -38,7 +38,7 @@ namespace LegendsOfHeroes.Arena
         public void Heal(float amount)
         {
             if (!IsAlive || amount <= 0f) return;
-            health = Mathf.Min(maxHealth,health+amount);
+            health = Mathf.Min(MaxHealth,health+amount);
             HealthChanged?.Invoke(health,maxHealth);
         }
         private void Respawn() { health=maxHealth; HealthChanged?.Invoke(health,maxHealth); }
@@ -63,9 +63,9 @@ namespace LegendsOfHeroes.Arena
             if (!owner.IsAlive || Time.time < nextAttack) return;
             Combatant target=FindTarget(attackRange+0.6f);
             if (target==null) return;
-            nextAttack=Time.time+attackCooldown;
+            MatchEquipmentSystem equipment=GetComponent<MatchEquipmentSystem>();\n            float speedBonus=equipment!=null?equipment.AttackSpeedBonus:0f;\n            nextAttack=Time.time+attackCooldown/(1f+speedBonus);
             Face(target.transform.position);
-            target.TakeDamage(attackDamage * DamageMultiplier);
+            target.TakeDamage((attackDamage + EquipmentPhysicalBonus) * DamageMultiplier, owner);
             Debug.Log(heroId+" basic attack hit "+target.name);
         }
         public void UseSkill(int slot)
@@ -89,17 +89,17 @@ namespace LegendsOfHeroes.Arena
         }
         private void SkillOne(Combatant target)
         {
-            if (heroId=="nyx") { transform.position=Vector3.MoveTowards(transform.position,target.transform.position,2.4f); target.TakeDamage(210f*DamageMultiplier); }
-            else if (heroId=="lyra") { target.TakeDamage(190f*DamageMultiplier); }
-            else if (heroId=="bram") { owner.Heal(180f); target.TakeDamage(100f*DamageMultiplier); }
-            else if (heroId=="kael") { target.TakeDamage(230f*DamageMultiplier); }
-            else { transform.position=Vector3.MoveTowards(transform.position,target.transform.position,2f); target.TakeDamage(180f*DamageMultiplier); }
+            if (heroId=="nyx") { transform.position=Vector3.MoveTowards(transform.position,target.transform.position,2.4f); target.TakeDamage((210f+EquipmentDamageBonus)*DamageMultiplier,owner); }
+            else if (heroId=="lyra") { target.TakeDamage((190f+EquipmentDamageBonus)*DamageMultiplier,owner); }
+            else if (heroId=="bram") { owner.Heal(180f); target.TakeDamage((100f+EquipmentDamageBonus)*DamageMultiplier,owner); }
+            else if (heroId=="kael") { target.TakeDamage((230f+EquipmentDamageBonus)*DamageMultiplier,owner); }
+            else { transform.position=Vector3.MoveTowards(transform.position,target.transform.position,2f); target.TakeDamage((180f+EquipmentDamageBonus)*DamageMultiplier,owner); }
             SpawnPulse(transform.position, heroId=="lyra"?new Color(.25f,.75f,1f):new Color(.95f,.65f,.2f),1.4f);
         }
         private void SkillTwo(Combatant target)
         {
             float damage=heroId=="kael"?260f:heroId=="lyra"?240f:heroId=="nyx"?220f:heroId=="bram"?120f:200f;
-            foreach (Combatant enemy in EnemiesInRadius(target.transform.position,3.5f)) enemy.TakeDamage(damage*DamageMultiplier);
+            foreach (Combatant enemy in EnemiesInRadius(target.transform.position,3.5f)) enemy.TakeDamage((damage+EquipmentDamageBonus)*DamageMultiplier,owner);
             if (heroId=="bram") owner.Heal(260f);
             SpawnPulse(target.transform.position, new Color(.35f,.65f,1f),3.5f);
         }
