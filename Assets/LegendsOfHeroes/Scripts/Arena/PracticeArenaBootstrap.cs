@@ -10,6 +10,7 @@ namespace LegendsOfHeroes.Arena
         private void Start()
         {
             if (FindObjectOfType<MOBAMatchObjectives>() == null) gameObject.AddComponent<MOBAMatchObjectives>();
+            if (FindObjectOfType<JungleObjectiveSpawner>() == null) gameObject.AddComponent<JungleObjectiveSpawner>();
             HeroRoster roster=HeroRoster.Instance;
             HeroDefinition hero=roster!=null?roster.Get(roster.SelectedHeroId):null;
             string heroId=hero!=null?hero.id:"auren";
