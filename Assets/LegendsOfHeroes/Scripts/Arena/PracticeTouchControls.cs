@@ -11,6 +11,7 @@ namespace LegendsOfHeroes.Arena
         private PracticeArenaController player;
         private RectTransform lookArea;
         private readonly Text[] skillLabels = new Text[3];
+        private static readonly string[] SkillNames = { "SKILL 1", "SKILL 2", "ULTIMATE" };
         private HeroCombat heroCombat;
         private void Start()
         {
