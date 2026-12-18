@@ -1,4 +1,5 @@
 using UnityEngine;
+using LegendsOfHeroes.Heroes;
 
 namespace LegendsOfHeroes.Arena
 {
@@ -92,6 +93,7 @@ namespace LegendsOfHeroes.Arena
             float speedBonus=equipment!=null?equipment.AttackSpeedBonus:0f;
             nextAttack=Time.time+attackCooldown/(1f+speedBonus);
             Face(target.transform.position);
+            HeroAnimationDriver animation=GetComponent<HeroAnimationDriver>(); if(animation!=null) animation.PlayAttack();
             target.TakeDamage((attackDamage + EquipmentPhysicalBonus) * DamageMultiplier, owner);
             Debug.Log(heroId+" basic attack hit "+target.name);
         }
@@ -102,6 +104,7 @@ namespace LegendsOfHeroes.Arena
             if (target==null) return;
             nextSkills[slot]=Time.time+skillCooldowns[slot];
             Face(target.transform.position);
+            HeroAnimationDriver animation=GetComponent<HeroAnimationDriver>(); if(animation!=null) animation.PlaySkill();
             if (slot==0) SkillOne(target);
             else if (slot==1) SkillTwo(target);
             else SkillUltimate(target);
