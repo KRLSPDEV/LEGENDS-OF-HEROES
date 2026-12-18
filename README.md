@@ -113,3 +113,8 @@ The HUB > HEROES screen now has role filters for All, Vanguard, Assassin, Guardi
 ## Hero mastery progression
 
 Each hero has independent, locally saved mastery XP and a mastery level from 1 to 10. Completing a practice match awards mastery XP based on match duration, the player's match level, and a victory bonus. The match result panel shows the earned XP, and the hero showcase displays that hero's mastery level and progress toward the next level. This is a local prototype progression system; it is not server-authoritative or synchronized between devices.
+
+
+## Hero skins and cosmetic effects
+
+The hero showcase now previews the currently equipped skin. Each of the five original heroes has a Celestial alternate skin available for 1,500 local demo Gold. Players can unlock it from the hero preview or the shop, equip it, and switch back to the default appearance at any time. Celestial skins recolor armor and clothing and add a lightweight ambient particle effect. The equipped skin is saved locally per hero and is applied to the player's practice-match character. These are prototype palette-based cosmetics, not separate authored 3D character models; ownership and currency are local-only and not server-authoritative.
