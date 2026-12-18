@@ -104,7 +104,7 @@ namespace LegendsOfHeroes.Arena
             var candidates = new System.Collections.Generic.List<Combatant>();
             foreach (Combatant candidate in FindObjectsOfType<Combatant>())
             {
-                if (candidate == owner || candidate.Team == owner.Team || !candidate.IsAlive) continue;
+                if (candidate == owner || candidate.Team == owner.Team || candidate.Team == CombatTeam.Neutral || !candidate.IsAlive) continue;
                 MOBAStructure structure = candidate.GetComponent<MOBAStructure>();
                 if (structure != null && !structure.CanBeTargeted) continue;
                 if (Vector3.Distance(transform.position, candidate.transform.position) <= 18f) candidates.Add(candidate);
@@ -119,7 +119,7 @@ namespace LegendsOfHeroes.Arena
         private Combatant FindPreferredTarget(float range)
         {
             if (lockedTarget != null && lockedTarget.IsAlive &&
-                lockedTarget.Team != owner.Team &&
+                lockedTarget.Team != owner.Team && lockedTarget.Team != CombatTeam.Neutral &&
                 Vector3.Distance(transform.position,lockedTarget.transform.position) <= range)
                 return lockedTarget;
             lockedTarget = null;
