@@ -61,7 +61,7 @@ namespace LegendsOfHeroes.Events
         {
             if (shop == null || PlayerWallet.Instance == null) return false;
             string id = "skin_" + (heroId ?? "auren").ToLowerInvariant() + "_" + (tier ?? "").ToLowerInvariant();
-            int cost = tier == "collector" ? 10 : tier == "event" ? 4 : -1;
+            int cost = tier == "collector" ? 500 : tier == "event" ? 100 : -1;
             if (cost < 0 || PlayerWallet.Instance.EventTokens < cost) return false;
             if (!shop.GrantEventSkin(id)) return false;
             return PlayerWallet.Instance.TrySpend(CurrencyType.EventTokens, cost);
