@@ -163,7 +163,7 @@ namespace LegendsOfHeroes.UI
             Image previewPanel=CreateImage(content,"3D Hero Preview Panel",new Color(.035f,.05f,.095f,1f));
             RectTransform panel=previewPanel.rectTransform; panel.anchorMin=new Vector2(.63f,.08f); panel.anchorMax=new Vector2(.97f,.91f); panel.offsetMin=Vector2.zero; panel.offsetMax=Vector2.zero;
             GameObject imageObject=new GameObject("Hero 3D Render",typeof(RectTransform),typeof(RawImage)); imageObject.transform.SetParent(previewPanel.transform,false);
-            RawImage image=imageObject.GetComponent<RawImage>(); RectTransform imageRect=image.rectTransform; imageRect.anchorMin=new Vector2(.02f,.39f); imageRect.anchorMax=new Vector2(.98f,.98f); imageRect.offsetMin=Vector2.zero; imageRect.offsetMax=Vector2.zero;
+            RawImage image=imageObject.GetComponent<RawImage>(); RectTransform imageRect=image.rectTransform; imageRect.anchorMin=new Vector2(.02f,.44f); imageRect.anchorMax=new Vector2(.98f,.98f); imageRect.offsetMin=Vector2.zero; imageRect.offsetMax=Vector2.zero;
             if(previewTexture!=null){previewTexture.Release();Destroy(previewTexture);} previewTexture=new RenderTexture(512,512,16,RenderTextureFormat.ARGB32); previewTexture.name="Hero Preview Texture"; image.texture=previewTexture;
             if(previewModel!=null) Destroy(previewModel); previewModel=HeroVisualFactory.Create(hero.id); previewModel.name="Hero Selection Preview"; previewModel.transform.position=new Vector3(1000f,0f,1000f); previewModel.transform.rotation=Quaternion.identity; HeroSkinSystem.Apply(previewModel,hero.id,HeroSkinSystem.GetSelectedSkinId(hero.id)); SetLayerRecursively(previewModel,30);
             if(heroPreviewCamera==null){
@@ -173,9 +173,9 @@ namespace LegendsOfHeroes.UI
             }
             heroPreviewCamera.targetTexture=previewTexture;
             heroPreviewCamera.enabled=true;
-            Text name=CreateText(previewPanel.transform,hero.displayName.ToUpperInvariant(),22,TextAnchor.MiddleCenter); name.rectTransform.anchorMin=new Vector2(.03f,.245f); name.rectTransform.anchorMax=new Vector2(.97f,.31f); name.rectTransform.offsetMin=Vector2.zero; name.rectTransform.offsetMax=Vector2.zero;
+            Text name=CreateText(previewPanel.transform,hero.displayName.ToUpperInvariant(),22,TextAnchor.MiddleCenter); name.rectTransform.anchorMin=new Vector2(.03f,.395f); name.rectTransform.anchorMax=new Vector2(.97f,.435f); name.rectTransform.offsetMin=Vector2.zero; name.rectTransform.offsetMax=Vector2.zero;
             string equippedSkin=HeroSkinSystem.GetSelectedSkinId(hero.id);
-            Text skinTitle=CreateText(previewPanel.transform,"SKIN  •  "+HeroSkinSystem.GetSkinName(hero.id,equippedSkin),11,TextAnchor.MiddleCenter); skinTitle.color=new Color(.72f,.85f,1f); skinTitle.rectTransform.anchorMin=new Vector2(.04f,.345f); skinTitle.rectTransform.anchorMax=new Vector2(.96f,.385f); skinTitle.rectTransform.offsetMin=Vector2.zero; skinTitle.rectTransform.offsetMax=Vector2.zero;
+            Text skinTitle=CreateText(previewPanel.transform,"SKIN  •  "+HeroSkinSystem.GetSkinName(hero.id,equippedSkin),11,TextAnchor.MiddleCenter); skinTitle.color=new Color(.72f,.85f,1f); skinTitle.rectTransform.anchorMin=new Vector2(.04f,.35f); skinTitle.rectTransform.anchorMax=new Vector2(.96f,.39f); skinTitle.rectTransform.offsetMin=Vector2.zero; skinTitle.rectTransform.offsetMax=Vector2.zero;
             AddSkinOption(previewPanel.transform,hero.id,"default",new Vector2(.025f,.30f),new Vector2(.335f,.34f));
             AddSkinOption(previewPanel.transform,hero.id,"epic",new Vector2(.345f,.30f),new Vector2(.655f,.34f));
             AddSkinOption(previewPanel.transform,hero.id,"collector",new Vector2(.665f,.30f),new Vector2(.975f,.34f));
@@ -227,23 +227,24 @@ namespace LegendsOfHeroes.UI
             ClearContent();
             SetHeader();
             AddLine("HERO & COSMETIC SHOP", 26, 105);
-            int y = 50;
+            RectTransform viewport = new GameObject("Shop Scroll Viewport", typeof(RectTransform), typeof(Image), typeof(Mask)).GetComponent<RectTransform>();
+            viewport.SetParent(content, false); viewport.anchorMin = new Vector2(.03f,.03f); viewport.anchorMax = new Vector2(.97f,.78f); viewport.offsetMin = Vector2.zero; viewport.offsetMax = Vector2.zero;
+            Image viewportImage = viewport.GetComponent<Image>(); viewportImage.color = new Color(1f,1f,1f,.025f); viewport.GetComponent<Mask>().showMaskGraphic = false;
+            RectTransform listContent = new GameObject("Shop Scroll Content", typeof(RectTransform)).GetComponent<RectTransform>();
+            listContent.SetParent(viewport, false); listContent.anchorMin = new Vector2(0f,1f); listContent.anchorMax = new Vector2(1f,1f); listContent.pivot = new Vector2(.5f,1f);
+            int count = shop.Catalog.Count; listContent.sizeDelta = new Vector2(0f, count * 66f + 12f);
+            ScrollRect scroll = content.gameObject.AddComponent<ScrollRect>(); scroll.viewport = viewport; scroll.content = listContent; scroll.horizontal = false; scroll.vertical = true; scroll.movementType = ScrollRect.MovementType.Clamped; scroll.scrollSensitivity = 34f;
+            int y = 10;
             foreach (ShopItem item in shop.Catalog)
             {
                 string tier = item.kind == ShopItemKind.Skin && item.skinRarity != SkinRarity.None ? "[" + item.skinRarity.ToString().ToUpperInvariant() + "] " : "";
                 string status = shop.IsOwned(item.id) ? "OWNED" : item.price == 0 ? "FREE" : item.price + " " + item.currency;
-                Button button = CreateButton(content, tier + item.displayName + "  •  " + status, new Vector2(0.04f, 0f), new Vector2(0.96f, 0f));
-                button.GetComponent<RectTransform>().anchorMin = new Vector2(0.04f, 1f);
-                button.GetComponent<RectTransform>().anchorMax = new Vector2(0.96f, 1f);
-                button.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 1f);
-                button.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -y);
-                button.GetComponent<RectTransform>().sizeDelta = new Vector2(0, 58);
+                Button button = CreateButton(listContent, tier + item.displayName + "  •  " + status, new Vector2(0.02f, 1f), new Vector2(0.98f, 1f));
+                button.GetComponent<RectTransform>().pivot = new Vector2(.5f,1f); button.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f,-y); button.GetComponent<RectTransform>().sizeDelta = new Vector2(0f,58f);
                 button.onClick.AddListener(() => { shop.TryPurchase(item.id); ShowShop(); });
-                y += 68;
+                y += 66;
             }
-            AddLine("Prototype shop uses local demo currency only.", 15, -Mathf.Min(y + 5, 330));
         }
-
         private void ShowEvents()
         {
             ClearContent();
