@@ -13,6 +13,7 @@ namespace LegendsOfHeroes.Arena
         private readonly Text[] skillLabels = new Text[3];
         private static readonly string[] SkillNames = { "SKILL 1", "SKILL 2", "ULTIMATE" };
         private HeroCombat heroCombat;
+        private Text targetLabel;
         private void Start()
         {
             font=Resources.GetBuiltinResource<Font>("Arial.ttf");
@@ -36,6 +37,7 @@ namespace LegendsOfHeroes.Arena
             backRect.pivot=new Vector2(0,.5f); backRect.sizeDelta=new Vector2(190,54);
             back.onClick.AddListener(()=>SceneManager.LoadScene("Lobby"));
             AddActionButton(canvas.transform,"ATTACK",.685f,()=>{FindPlayer();if(player!=null)player.BasicAttack();});
+            targetLabel=AddActionButton(canvas.transform,"TARGET",.60f,()=>{FindPlayer();if(heroCombat!=null)heroCombat.CycleTarget();});
             string[] labels={"SKILL 1","SKILL 2","ULTIMATE"};
             for(int i=0;i<3;i++){int slot=i;float x=.765f+i*.075f;skillLabels[i]=AddActionButton(canvas.transform,labels[i],x,()=>{FindPlayer();if(player!=null)player.UseSkill(slot);});}
         }
@@ -44,6 +46,7 @@ namespace LegendsOfHeroes.Arena
             FindPlayer();
             if(heroCombat==null && player!=null) heroCombat=player.GetComponent<HeroCombat>();
             UpdateSkillCooldownLabels();
+            if(targetLabel!=null && heroCombat!=null) targetLabel.text=heroCombat.LockedTargetName;
             LookDragInput drag=lookArea!=null?lookArea.GetComponent<LookDragInput>():null;
             if(drag!=null && player!=null && drag.Consume(out Vector2 delta)) player.SetLookInput(delta);
         }
