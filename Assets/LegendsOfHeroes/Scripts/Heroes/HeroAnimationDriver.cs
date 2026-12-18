@@ -7,7 +7,7 @@ namespace LegendsOfHeroes.Heroes
     {
         private Transform armL, armR, legL, legR, weapon, torso;
         private Vector3 lastPosition;
-        private float gait, attackPulse, skillPulse;
+        private float gait, attackPulse, skillPulse, hitPulse;
         private void Awake()
         {
             armL=transform.Find("Arm L Pivot");
@@ -38,6 +38,11 @@ namespace LegendsOfHeroes.Heroes
                 SetRotation(armR,new Vector3(-105f*attackPulse,0,-18f*attackPulse));
                 if(weapon!=null) weapon.localRotation=Quaternion.Euler(-65f*attackPulse,0,-12f*attackPulse);
             }
+            if(hitPulse>0f)
+            {
+                hitPulse=Mathf.MoveTowards(hitPulse,0f,Time.deltaTime*5.5f);
+                if(torso!=null) torso.localRotation=Quaternion.Euler(0f,0f,Mathf.Sin(Time.time*35f)*7f*hitPulse);
+            }
             if(skillPulse>0f)
             {
                 skillPulse=Mathf.MoveTowards(skillPulse,0f,Time.deltaTime*2.8f);
@@ -46,6 +51,7 @@ namespace LegendsOfHeroes.Heroes
         }
         public void PlayAttack(){attackPulse=1f;}
         public void PlaySkill(){skillPulse=1f;}
+        public void PlayHit(){hitPulse=1f;}
         private static void SetRotation(Transform part,Vector3 euler)
         {
             if(part!=null) part.localRotation=Quaternion.Euler(euler);
