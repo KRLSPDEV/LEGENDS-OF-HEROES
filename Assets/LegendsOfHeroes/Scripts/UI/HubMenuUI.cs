@@ -163,7 +163,7 @@ namespace LegendsOfHeroes.UI
             Image previewPanel=CreateImage(content,"3D Hero Preview Panel",new Color(.035f,.05f,.095f,1f));
             RectTransform panel=previewPanel.rectTransform; panel.anchorMin=new Vector2(.63f,.08f); panel.anchorMax=new Vector2(.97f,.91f); panel.offsetMin=Vector2.zero; panel.offsetMax=Vector2.zero;
             GameObject imageObject=new GameObject("Hero 3D Render",typeof(RectTransform),typeof(RawImage)); imageObject.transform.SetParent(previewPanel.transform,false);
-            RawImage image=imageObject.GetComponent<RawImage>(); RectTransform imageRect=image.rectTransform; imageRect.anchorMin=new Vector2(.02f,.30f); imageRect.anchorMax=new Vector2(.98f,.98f); imageRect.offsetMin=Vector2.zero; imageRect.offsetMax=Vector2.zero;
+            RawImage image=imageObject.GetComponent<RawImage>(); RectTransform imageRect=image.rectTransform; imageRect.anchorMin=new Vector2(.02f,.39f); imageRect.anchorMax=new Vector2(.98f,.98f); imageRect.offsetMin=Vector2.zero; imageRect.offsetMax=Vector2.zero;
             if(previewTexture!=null){previewTexture.Release();Destroy(previewTexture);} previewTexture=new RenderTexture(512,512,16,RenderTextureFormat.ARGB32); previewTexture.name="Hero Preview Texture"; image.texture=previewTexture;
             if(previewModel!=null) Destroy(previewModel); previewModel=HeroVisualFactory.Create(hero.id); previewModel.name="Hero Selection Preview"; previewModel.transform.position=new Vector3(1000f,0f,1000f); previewModel.transform.rotation=Quaternion.identity; HeroSkinSystem.Apply(previewModel,hero.id,HeroSkinSystem.GetSelectedSkinId(hero.id)); SetLayerRecursively(previewModel,30);
             if(heroPreviewCamera==null){
