@@ -80,3 +80,7 @@ The practice-match HUD now draws a compact top-right minimap with the three lane
 ## Procedural hero rig and combat animation
 
 The generated fallback heroes now use articulated capsule-based arm and leg assemblies instead of static limb shapes. A lightweight `HeroAnimationDriver` adds a movement gait, idle torso motion, attack swing, and skill pose. `HeroCombat` triggers the attack and skill animation hooks. These are procedural prototype animations, not authored skeletal rigs or final character art; custom hero prefabs still need their own animation controllers.
+
+## Hero-specific ability effects
+
+The three skill slots now trigger lightweight procedural visual effects. Each hero has a distinct spell color, with an expanding ground ring and burst particles. Nyx's first skill adds a shadow-rift slash, while Lyra's ultimate adds arcane marker pillars. Effects self-clean after a short duration to limit scene clutter. These are prototype VFX built from Unity runtime components; final authored effects, pooling, and Android GPU profiling remain future work.
