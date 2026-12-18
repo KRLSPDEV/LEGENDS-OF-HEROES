@@ -21,6 +21,9 @@ namespace LegendsOfHeroes.Arena
                 : HeroVisualFactory.Create(heroId);
             character.name=heroId.ToUpperInvariant()+" (Player)";
             HeroSkinSystem.Apply(character,heroId,HeroSkinSystem.GetSelectedSkinId(heroId));
+            SkinCombatFX skinFX=character.GetComponent<SkinCombatFX>();
+            if(skinFX==null) skinFX=character.AddComponent<SkinCombatFX>();
+            skinFX.Configure(heroId,HeroSkinSystem.GetSelectedSkinId(heroId));
             character.transform.SetPositionAndRotation(position,rotation);
             if(character.GetComponent<CharacterController>()==null)
             {
