@@ -12,10 +12,15 @@ namespace LegendsOfHeroes.Arena
         private Combatant blueCore;
         private Combatant redCore;
         private GUIStyle panel, heading, small, button;
+        private Texture2D mapPixel;
+        private PracticeArenaController playerController;
         private void Start()
         {
             matchStartedAt = Time.time;
             FindCores();
+            playerController = FindObjectOfType<PracticeArenaController>();
+            mapPixel = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+            mapPixel.SetPixel(0, 0, Color.white); mapPixel.Apply();
             BuildStyles();
         }
         private void Update()
@@ -49,6 +54,7 @@ namespace LegendsOfHeroes.Arena
         private void OnGUI()
         {
             if (panel == null) BuildStyles();
+            DrawMinimap();
             float scale = Mathf.Clamp(Screen.width / 900f, .72f, 1.25f);
             float width = 430f * scale;
             float height = 62f * scale;
@@ -92,6 +98,104 @@ namespace LegendsOfHeroes.Arena
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             }
         }
+
+        private void DrawMinimap()
+        {
+            if (mapPixel == null) return;
+            if (playerController == null) playerController = FindObjectOfType<PracticeArenaController>();
+            float scale = Mathf.Clamp(Screen.width / 900f, .72f, 1.15f);
+            float size = 166f * scale;
+            Rect map = new Rect(Screen.width - size - 12f, 12f, size, size);
+            Color previous = GUI.color;
+            GUI.color = new Color(.025f,.04f,.075f,.88f);
+            GUI.Box(map, GUIContent.none);
+            Rect inner = new Rect(map.x + 7f*scale, map.y + 7f*scale, map.width - 14f*scale, map.height - 14f*scale);
+            GUI.color = new Color(.12f,.19f,.17f,1f);
+            GUI.DrawTexture(inner, mapPixel);
+            GUI.color = new Color(.27f,.34f,.29f,1f);
+            DrawLane(inner, new Vector3(0,0,-43), new Vector3(-2,0,-25), new Vector3(0,0,0), new Vector3(2,0,25), new Vector3(0,0,43));
+            DrawLane(inner, new Vector3(-43,0,-35), new Vector3(-30,0,-30), new Vector3(-18,0,-18), new Vector3(-10,0,0), new Vector3(0,0,10), new Vector3(18,0,18), new Vector3(30,0,30), new Vector3(43,0,35));
+            DrawLane(inner, new Vector3(-43,0,35), new Vector3(-30,0,30), new Vector3(-18,0,18), new Vector3(-10,0,0), new Vector3(0,0,-10), new Vector3(18,0,-18), new Vector3(30,0,-30), new Vector3(43,0,-35));
+            GUI.color = new Color(.2f,.48f,.75f,.55f);
+            Rect river = new Rect(inner.center.x - 2f*scale, inner.y + inner.height*.18f, 4f*scale, inner.height*.64f);
+            GUI.DrawTexture(river, mapPixel);
+
+            Combatant[] units = FindObjectsOfType<Combatant>();
+            foreach (Combatant unit in units)
+            {
+                if (unit == null || !unit.IsAlive) continue;
+                Color marker;
+                float markerSize = 4.5f*scale;
+                if (unit.GetComponent<MOBAStructure>() != null)
+                {
+                    marker = unit.Team == CombatTeam.Blue ? new Color(.2f,.65f,1f) : new Color(1f,.28f,.25f);
+                    markerSize = unit.name.Contains("Core") ? 8f*scale : 6f*scale;
+                }
+                else if (unit.GetComponent<HeroCombat>() != null)
+                {
+                    marker = unit.Team == CombatTeam.Blue ? Color.cyan : new Color(1f,.35f,.32f);
+                    markerSize = 6f*scale;
+                }
+                else if (unit.GetComponent<MOBAMinion>() != null)
+                {
+                    marker = unit.Team == CombatTeam.Blue ? new Color(.35f,.72f,1f) : new Color(1f,.55f,.35f);
+                    markerSize = 3.5f*scale;
+                }
+                else if (unit.Team == CombatTeam.Neutral)
+                {
+                    marker = new Color(.95f,.8f,.28f);
+                    markerSize = 5f*scale;
+                }
+                else continue;
+                DrawMapMarker(inner, unit.transform.position, marker, markerSize);
+            }
+
+            if (playerController != null)
+                DrawMapMarker(inner, playerController.transform.position, Color.white, 8f*scale);
+
+            GUI.color = Color.white;
+            GUI.Label(new Rect(map.x + 4f*scale, map.y + map.height - 18f*scale, map.width - 8f*scale, 15f*scale),
+                "MAP  •  BLUE / RED / OBJECTIVES", small);
+            GUI.color = previous;
+        }
+
+        private void DrawLane(Rect map, params Vector3[] points)
+        {
+            for (int i = 0; i < points.Length - 1; i++)
+            {
+                Vector2 a = MapPoint(map, points[i]);
+                Vector2 b = MapPoint(map, points[i + 1]);
+                DrawMapLine(a, b, 3f, new Color(.56f,.58f,.48f,1f));
+            }
+        }
+
+        private Vector2 MapPoint(Rect map, Vector3 world)
+        {
+            float x = Mathf.InverseLerp(-50f, 50f, world.x);
+            float y = Mathf.InverseLerp(50f, -50f, world.z);
+            return new Vector2(map.x + x*map.width, map.y + y*map.height);
+        }
+
+        private void DrawMapMarker(Rect map, Vector3 world, Color color, float size)
+        {
+            Vector2 point = MapPoint(map, world);
+            Color previous = GUI.color;
+            GUI.color = color;
+            GUI.DrawTexture(new Rect(point.x-size*.5f, point.y-size*.5f, size, size), mapPixel);
+            GUI.color = previous;
+        }
+
+        private void DrawMapLine(Vector2 a, Vector2 b, float thickness, Color color)
+        {
+            Vector2 delta = b-a;
+            float angle = Mathf.Atan2(delta.y, delta.x)*Mathf.Rad2Deg;
+            Matrix4x4 previous = GUI.matrix;
+            GUIUtility.RotateAroundPivot(angle, a);
+            Color old = GUI.color; GUI.color = color;
+            GUI.DrawTexture(new Rect(a.x, a.y-thickness*.5f, delta.magnitude, thickness), mapPixel);
+            GUI.color = old; GUI.matrix = previous;
+        }
+
         private static string FormatTime(float seconds)
         {
             int total = Mathf.Max(0, Mathf.FloorToInt(seconds));
