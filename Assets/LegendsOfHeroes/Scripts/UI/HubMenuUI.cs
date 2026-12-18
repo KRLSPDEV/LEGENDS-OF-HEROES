@@ -195,11 +195,11 @@ namespace LegendsOfHeroes.UI
             bool isDefault=tier=="default";
             bool owned=isDefault||shop.IsOwned(skinId);
             ShopItem item=isDefault?null:shop.GetItem(skinId);
-            string label=isDefault?"DEFAULT":tier.ToUpperInvariant();
+            string label=isDefault?"DEFAULT":tier.ToUpperInvariant();\n            if(tier=="celestial" && !owned && LegendsOfHeroes.Arena.HeroMasterySystem.Level(heroId)>=10) { shop.GrantCelestialSkin(skinId); owned=true; }
             if(tier=="celestial") label="CELESTIAL";
             if(tier=="default") label=HeroSkinSystem.GetSelectedSkinId(heroId)==HeroSkinSystem.GetDefaultSkinId(heroId)?"DEFAULT • EQUIPPED":"DEFAULT";
             else if(owned) label=HeroSkinSystem.GetSelectedSkinId(heroId)==skinId?"EQUIPPED": "EQUIP "+label;
-            else if(item!=null) label=label+" • "+item.price+" "+item.currency;
+            else if(tier=="celestial") label="MASTERY LV. 10";\n            else if(tier=="collector" || tier=="event") label=label+" • EVENT ONLY";\n            else if(item!=null) label=label+" • "+item.price+" DIAMONDS;
             Button button=CreateButton(parent,label,min,max);
             Text buttonText=button.GetComponentInChildren<Text>(); if(buttonText!=null) buttonText.fontSize=10;
             button.onClick.AddListener(()=>
@@ -250,15 +250,15 @@ namespace LegendsOfHeroes.UI
         {
             ClearContent();
             SetHeader();
-            AddLine("DAILY REWARD", 26, 105);
-            Button daily = CreateButton(content, eventsManager.CanClaimDailyReward() ? "CLAIM DAILY REWARD  •  300 GOLD + 1 TICKET" : "DAILY REWARD CLAIMED", new Vector2(0.04f, 1f), new Vector2(0.96f, 1f));
+            AddLine("LIVE EVENT REWARDS  •  TOKENS: " + wallet.EventTokens, 26, 105);\n            AddLine("Event missions grant 2 tokens each. Daily login grants 1 token.", 13, 145);\n            string eventHero = heroRoster.SelectedHeroId;\n            Button eventSkin = CreateButton(content, "CLAIM EVENT SKIN  •  4 TOKENS", new Vector2(.04f,1f), new Vector2(.48f,1f));\n            eventSkin.GetComponent<RectTransform>().pivot=new Vector2(.5f,1f); eventSkin.GetComponent<RectTransform>().anchoredPosition=new Vector2(0,-185); eventSkin.GetComponent<RectTransform>().sizeDelta=new Vector2(0,54);\n            eventSkin.interactable=wallet.EventTokens>=4 && !shop.IsOwned("skin_"+eventHero+"_event");\n            eventSkin.onClick.AddListener(()=>{if(eventsManager.TryClaimSkinEventReward(eventHero,"event",shop)){HeroSkinSystem.Equip(eventHero,"skin_"+eventHero+"_event");ShowEvents();}});\n            Button collectorSkin = CreateButton(content, "CLAIM COLLECTOR SKIN  •  10 TOKENS", new Vector2(.52f,1f), new Vector2(.96f,1f));\n            collectorSkin.GetComponent<RectTransform>().pivot=new Vector2(.5f,1f); collectorSkin.GetComponent<RectTransform>().anchoredPosition=new Vector2(0,-185); collectorSkin.GetComponent<RectTransform>().sizeDelta=new Vector2(0,54);\n            collectorSkin.interactable=wallet.EventTokens>=10 && !shop.IsOwned("skin_"+eventHero+"_collector");\n            collectorSkin.onClick.AddListener(()=>{if(eventsManager.TryClaimSkinEventReward(eventHero,"collector",shop)){HeroSkinSystem.Equip(eventHero,"skin_"+eventHero+"_collector");ShowEvents();}});
+            Button daily = CreateButton(content, eventsManager.CanClaimDailyReward() ? "CLAIM DAILY REWARD  •  300 DIAMONDS + 1 EVENT TOKEN" : "DAILY REWARD CLAIMED", new Vector2(0.04f, 1f), new Vector2(0.96f, 1f));
             daily.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 1f);
             daily.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -145);
             daily.GetComponent<RectTransform>().sizeDelta = new Vector2(0, 58);
             daily.interactable = eventsManager.CanClaimDailyReward();
             daily.onClick.AddListener(() => { eventsManager.TryClaimDailyReward(); ShowEvents(); });
 
-            int y = 230;
+            int y = 260;
             foreach (MissionDefinition mission in eventsManager.Missions)
             {
                 int progress = eventsManager.GetProgress(mission.id);
@@ -277,7 +277,7 @@ namespace LegendsOfHeroes.UI
 
         private void SetHeader()
         {
-            balances.text = "DIAMONDS  " + wallet.Diamonds + "     FRAGMENTS  " + wallet.HeroFragments;
+            balances.text = "DIAMONDS  " + wallet.Diamonds + "     EVENT TOKENS  " + wallet.EventTokens;
         }
 
         private void ClearContent()
