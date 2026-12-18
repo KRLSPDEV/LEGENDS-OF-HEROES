@@ -38,12 +38,17 @@ namespace LegendsOfHeroes.Arena
                 if (source != null && source.Team != team)
                 {
                     MatchEquipmentSystem wallet = source.GetComponent<MatchEquipmentSystem>();
-                    if (wallet != null)
+                    int reward = GetComponent<MOBAMinion>() != null ? 35 :
+                        GetComponent<HeroCombat>() != null ? 120 :
+                        GetComponent<MOBAStructure>() != null ? 100 : 0;
+                    if (wallet != null) wallet.AwardGold(reward);
+                    HeroProgression progression = source.GetComponent<HeroProgression>();
+                    if (progression != null)
                     {
-                        int reward = GetComponent<MOBAMinion>() != null ? 35 :
-                            GetComponent<HeroCombat>() != null ? 120 :
-                            GetComponent<MOBAStructure>() != null ? 100 : 0;
-                        wallet.AwardGold(reward);
+                        int xp = GetComponent<MOBAMinion>() != null ? 30 :
+                            GetComponent<HeroCombat>() != null ? 100 :
+                            GetComponent<MOBAStructure>() != null ? 60 : 0;
+                        progression.AwardExperience(xp);
                     }
                 }
                 if (destroyOnDeath) Destroy(gameObject, .15f);
@@ -118,7 +123,9 @@ namespace LegendsOfHeroes.Arena
             get
             {
                 MOBATeamBuff buff=GetComponent<MOBATeamBuff>();
-                return buff!=null?buff.DamageMultiplier:1f;
+                HeroProgression progression=GetComponent<HeroProgression>();
+                float teamMultiplier=buff!=null?buff.DamageMultiplier:1f;
+                return teamMultiplier*(progression!=null?progression.DamageMultiplier:1f);
             }
         }
         private void SkillOne(Combatant target)
