@@ -108,6 +108,8 @@ namespace LegendsOfHeroes.Arena
             foreach (Combatant c in FindObjectsOfType<Combatant>())
             {
                 if (c==owner || c.Team==owner.Team || !c.IsAlive) continue;
+                MOBAStructure structure=c.GetComponent<MOBAStructure>();
+                if(structure!=null && !structure.CanBeTargeted) continue;
                 float d=Vector3.Distance(transform.position,c.transform.position);
                 if (d<bestDistance) { best=c; bestDistance=d; }
             }
@@ -118,7 +120,7 @@ namespace LegendsOfHeroes.Arena
             var all=FindObjectsOfType<Combatant>();
             var list=new System.Collections.Generic.List<Combatant>();
             foreach (Combatant c in all)
-                if (c!=owner && c.Team!=owner.Team && c.IsAlive && Vector3.Distance(center,c.transform.position)<=radius) list.Add(c);
+                if (c!=owner && c.Team!=owner.Team && c.IsAlive && (c.GetComponent<MOBAStructure>()==null || c.GetComponent<MOBAStructure>().CanBeTargeted) && Vector3.Distance(center,c.transform.position)<=radius) list.Add(c);
             return list.ToArray();
         }
         private void Face(Vector3 point)
