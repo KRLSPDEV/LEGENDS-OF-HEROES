@@ -103,3 +103,8 @@ The practice match now adds lightweight world-projected health bars for heroes, 
 ## 3D hero selection showcase
 
 The HUB > HEROES page now includes a live rotating 3D preview of the currently selected hero, plus the hero's role and ability names. Selecting an unlocked hero refreshes the showcase. The preview uses an isolated render camera and render texture; the camera is disabled when leaving the Heroes page to avoid unnecessary rendering on the other hub tabs.
+
+
+## Hero roster filters and ability details
+
+The HUB > HEROES screen now has role filters for All, Vanguard, Assassin, Guardian, Mage, and Marksman. Each hero card has a VIEW action that updates the 3D showcase without changing the saved selection, and SELECT remains available only for free or owned heroes. The preview panel displays a short description of each hero's three current prototype abilities.
