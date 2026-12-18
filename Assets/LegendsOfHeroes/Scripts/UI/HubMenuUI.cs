@@ -18,6 +18,7 @@ namespace LegendsOfHeroes.UI
         private PlayerWallet wallet;
         private ShopSystem shop;
         private GameEventsManager eventsManager;
+        private CelestialLuckyDraw celestialDraw;
         private HeroRoster heroRoster;
         private Text title;
         private Text balances;
@@ -38,6 +39,8 @@ namespace LegendsOfHeroes.UI
             if (shop == null) shop = new GameObject("ShopSystem").AddComponent<ShopSystem>();
             heroRoster = FindObjectOfType<HeroRoster>();
             if (heroRoster == null) heroRoster = new GameObject("HeroRoster").AddComponent<HeroRoster>();
+            celestialDraw = FindObjectOfType<CelestialLuckyDraw>();
+            if (celestialDraw == null) celestialDraw = new GameObject("CelestialLuckyDraw").AddComponent<CelestialLuckyDraw>();
             eventsManager = FindObjectOfType<GameEventsManager>();
             if (eventsManager == null) eventsManager = new GameObject("GameEventsManager").AddComponent<GameEventsManager>();
         }
@@ -197,12 +200,14 @@ namespace LegendsOfHeroes.UI
             bool owned=isDefault||shop.IsOwned(skinId);
             ShopItem item=isDefault?null:shop.GetItem(skinId);
             string label=isDefault?"DEFAULT":tier.ToUpperInvariant();
-            if(tier=="celestial" && !owned && HeroMasterySystem.Level(heroId)>=10) { shop.GrantCelestialSkin(skinId); owned=true; }
+            
             if(tier=="celestial") label="CELESTIAL";
             if(tier=="default") label=HeroSkinSystem.GetSelectedSkinId(heroId)==HeroSkinSystem.GetDefaultSkinId(heroId)?"DEFAULT • EQUIPPED":"DEFAULT";
             else if(owned) label=HeroSkinSystem.GetSelectedSkinId(heroId)==skinId?"EQUIPPED": "EQUIP "+label;
-            else if(tier=="celestial") label="MASTERY LV. 10";
-            else if(tier=="collector" || tier=="event") label=label+" • EVENT ONLY";
+            else if(tier=="celestial") label="1,500 CELESTIAL COINS";
+            else if(tier=="collector") label=label+" • 500 EVENT TOKENS";
+            else if(tier=="event") label=label+" • 100 EVENT TOKENS";
+            else if(tier=="celestial") label=label+" • LUCKY DRAW ONLY";
             else if(item!=null) label=label+" • "+item.price+" DIAMONDS;
             Button button=CreateButton(parent,label,min,max);
             Text buttonText=button.GetComponentInChildren<Text>(); if(buttonText!=null) buttonText.fontSize=10;
@@ -210,7 +215,7 @@ namespace LegendsOfHeroes.UI
             {
                 if(isDefault){HeroSkinSystem.Equip(heroId,HeroSkinSystem.GetDefaultSkinId(heroId));ShowHeroes();return;}
                 if(shop.IsOwned(skinId)){HeroSkinSystem.Equip(heroId,skinId);ShowHeroes();return;}
-                if(tier=="celestial" && HeroMasterySystem.Level(heroId)>=10 && shop.GrantCelestialSkin(skinId)){HeroSkinSystem.Equip(heroId,skinId);ShowHeroes();return;}
+                
                 SetHeader();
             });
         }
@@ -267,13 +272,23 @@ LAST STAND • Powerful area strike.";
             ClearContent();
             SetHeader();
             AddLine("LIVE EVENT REWARDS  •  TOKENS: " + wallet.EventTokens, 26, 105);
-            AddLine("Event missions grant 2 tokens each. Daily login grants 1 token.", 13, 145);
+            AddLine("Collector: 500 event tokens • Event: 100 event tokens.", 13, 145);
+            AddLine("Celestial Draw: 50 Diamonds per roll • receive 1–10 Celestial Coins.", 13, 170);
+            AddLine("Redeem a Celestial skin for 1,500 Celestial Coins.", 13, 195);
+            Button roll = CreateButton(content, "ROLL CELESTIAL DRAW  •  50 DIAMONDS", new Vector2(.04f,1f), new Vector2(.48f,1f));
+            roll.GetComponent<RectTransform>().pivot=new Vector2(.5f,1f); roll.GetComponent<RectTransform>().anchoredPosition=new Vector2(0,-230); roll.GetComponent<RectTransform>().sizeDelta=new Vector2(0,54);
+            roll.onClick.AddListener(()=>{int won=celestialDraw.Roll(); AddLine(won<0?"NOT ENOUGH DIAMONDS":"YOU WON "+won+" CELESTIAL COINS!",18,285); SetHeader();});
+            Button redeem = CreateButton(content, "REDEEM CELESTIAL SKIN  •  1,500 COINS", new Vector2(.52f,1f), new Vector2(.96f,1f));
+            redeem.GetComponent<RectTransform>().pivot=new Vector2(.5f,1f); redeem.GetComponent<RectTransform>().anchoredPosition=new Vector2(0,-230); redeem.GetComponent<RectTransform>().sizeDelta=new Vector2(0,54);
+            string celestialHero = heroRoster.SelectedHeroId;
+            redeem.interactable=wallet.CelestialCoins>=1500 && !shop.IsOwned("skin_"+celestialHero+"_celestial");
+            redeem.onClick.AddListener(()=>{if(celestialDraw.Redeem(celestialHero,shop)){HeroSkinSystem.Equip(celestialHero,"skin_"+celestialHero+"_celestial");ShowEvents();}});
             string eventHero = heroRoster.SelectedHeroId;
-            Button eventSkin = CreateButton(content, "CLAIM EVENT SKIN  •  4 TOKENS", new Vector2(.04f,1f), new Vector2(.48f,1f));
+            Button eventSkin = CreateButton(content, "EVENT SKIN  •  100 TOKENS", new Vector2(.04f,1f), new Vector2(.48f,1f));
             eventSkin.GetComponent<RectTransform>().pivot=new Vector2(.5f,1f); eventSkin.GetComponent<RectTransform>().anchoredPosition=new Vector2(0,-185); eventSkin.GetComponent<RectTransform>().sizeDelta=new Vector2(0,54);
-            eventSkin.interactable=wallet.EventTokens>=4 && !shop.IsOwned("skin_"+eventHero+"_event");
+            eventSkin.interactable=wallet.EventTokens>=5000 && !shop.IsOwned("skin_"+eventHero+"_event");
             eventSkin.onClick.AddListener(()=>{if(eventsManager.TryClaimSkinEventReward(eventHero,"event",shop)){HeroSkinSystem.Equip(eventHero,"skin_"+eventHero+"_event");ShowEvents();}});
-            Button collectorSkin = CreateButton(content, "CLAIM COLLECTOR SKIN  •  10 TOKENS", new Vector2(.52f,1f), new Vector2(.96f,1f));
+            Button collectorSkin = CreateButton(content, "COLLECTOR SKIN  •  500 TOKENS", new Vector2(.52f,1f), new Vector2(.96f,1f));
             collectorSkin.GetComponent<RectTransform>().pivot=new Vector2(.5f,1f); collectorSkin.GetComponent<RectTransform>().anchoredPosition=new Vector2(0,-185); collectorSkin.GetComponent<RectTransform>().sizeDelta=new Vector2(0,54);
             collectorSkin.interactable=wallet.EventTokens>=10 && !shop.IsOwned("skin_"+eventHero+"_collector");
             collectorSkin.onClick.AddListener(()=>{if(eventsManager.TryClaimSkinEventReward(eventHero,"collector",shop)){HeroSkinSystem.Equip(eventHero,"skin_"+eventHero+"_collector");ShowEvents();}});
@@ -284,7 +299,7 @@ LAST STAND • Powerful area strike.";
             daily.interactable = eventsManager.CanClaimDailyReward();
             daily.onClick.AddListener(() => { eventsManager.TryClaimDailyReward(); ShowEvents(); });
 
-            int y = 260;
+            int y = 340;
             foreach (MissionDefinition mission in eventsManager.Missions)
             {
                 int progress = eventsManager.GetProgress(mission.id);
@@ -303,7 +318,7 @@ LAST STAND • Powerful area strike.";
 
         private void SetHeader()
         {
-            balances.text = "DIAMONDS  " + wallet.Diamonds + "     EVENT TOKENS  " + wallet.EventTokens;
+            balances.text = "DIAMONDS  " + wallet.Diamonds + "     EVENT TOKENS  " + wallet.EventTokens + "     CELESTIAL COINS  " + wallet.CelestialCoins;
         }
 
         private void ClearContent()
