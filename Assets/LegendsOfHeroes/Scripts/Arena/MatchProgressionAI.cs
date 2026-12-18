@@ -50,57 +50,144 @@ namespace LegendsOfHeroes.Arena
     {
         [SerializeField] private float moveSpeed = 3.4f;
         [SerializeField] private float preferredRange = 2.8f;
+        [SerializeField, Range(.1f,.6f)] private float retreatHealthRatio = .3f;
+        [SerializeField, Range(.5f,.95f)] private float returnHealthRatio = .78f;
         private Combatant stats;
         private HeroCombat combat;
         private float thinkAt;
         private Vector3 laneGoal;
+        private Vector3 homePosition;
         private bool initialized;
+        private bool retreating;
+
         public void Initialize(CombatTeam team, Vector3 goal)
         {
             stats = GetComponent<Combatant>();
             combat = GetComponent<HeroCombat>();
-            laneGoal = goal; initialized = true;
+            laneGoal = goal;
+            homePosition = transform.position;
+            initialized = true;
         }
-        private void Awake() { stats = GetComponent<Combatant>(); combat = GetComponent<HeroCombat>(); }
+
+        private void Awake()
+        {
+            stats = GetComponent<Combatant>();
+            combat = GetComponent<HeroCombat>();
+        }
+
         private void Update()
         {
             if (!initialized || stats == null || !stats.IsAlive) return;
             if (Time.time < thinkAt) return;
-            thinkAt = Time.time + .25f;
-            Combatant target = FindEnemy(7.5f);
+            thinkAt = Time.time + .22f;
+
+            float healthRatio = stats.MaxHealth > 0f ? stats.Health / stats.MaxHealth : 1f;
+            if (!retreating && healthRatio <= retreatHealthRatio) retreating = true;
+            if (retreating)
+            {
+                MoveToward(homePosition, moveSpeed * .9f);
+                if (Vector3.Distance(transform.position, homePosition) < 3.2f)
+                {
+                    stats.Heal(24f);
+                    if (healthRatio >= returnHealthRatio) retreating = false;
+                }
+                return;
+            }
+
+            Combatant target = FindEnemy(9f);
+            Combatant threatToAlly = FindThreatNearAllyStructure(10f);
+            if (threatToAlly != null && (target == null || ScoreTarget(threatToAlly) > ScoreTarget(target)))
+                target = threatToAlly;
+
             if (target != null)
             {
-                Vector3 delta = target.transform.position - transform.position; delta.y = 0;
-                if (delta.sqrMagnitude > preferredRange * preferredRange)
-                    transform.position += delta.normalized * moveSpeed * .25f;
-                if (delta.sqrMagnitude > .01f) transform.rotation = Quaternion.LookRotation(delta);
+                Vector3 delta = target.transform.position - transform.position;
+                delta.y = 0f;
+                float range = target.GetComponent<MOBAStructure>() != null ? 4.2f : preferredRange;
+                if (delta.sqrMagnitude > range * range)
+                    MoveToward(target.transform.position, moveSpeed);
+                else
+                    Face(target.transform.position);
+
                 if (combat != null)
                 {
-                    if (Random.value < .18f) combat.UseSkill(Random.Range(0, 3));
+                    if (Random.value < .32f) combat.UseSkill(Random.Range(0, 3));
                     else combat.BasicAttack();
                 }
+                return;
             }
-            else
-            {
-                Vector3 delta = laneGoal - transform.position; delta.y = 0;
-                if (delta.magnitude > 1.5f)
-                {
-                    transform.position += delta.normalized * moveSpeed * .25f;
-                    if (delta.sqrMagnitude > .01f) transform.rotation = Quaternion.LookRotation(delta);
-                }
-            }
+
+            MoveToward(laneGoal, moveSpeed);
         }
+
+        private void MoveToward(Vector3 destination, float speed)
+        {
+            Vector3 delta = destination - transform.position;
+            delta.y = 0f;
+            if (delta.magnitude <= 1.25f) return;
+            Vector3 step = delta.normalized * speed * .22f;
+            transform.position += step;
+            Face(transform.position + delta);
+        }
+
+        private void Face(Vector3 point)
+        {
+            Vector3 direction = point - transform.position;
+            direction.y = 0f;
+            if (direction.sqrMagnitude > .01f)
+                transform.rotation = Quaternion.LookRotation(direction);
+        }
+
         private Combatant FindEnemy(float range)
         {
-            Combatant best = null; float nearest = range;
-            foreach (Combatant c in FindObjectsOfType<Combatant>())
+            Combatant best = null;
+            float bestScore = float.NegativeInfinity;
+            foreach (Combatant candidate in FindObjectsOfType<Combatant>())
             {
-                if (c == stats || c.Team == stats.Team || c.Team == CombatTeam.Neutral || !c.IsAlive) continue;
-                if (c.GetComponent<MOBAStructure>() != null && !c.GetComponent<MOBAStructure>().CanBeTargeted) continue;
-                float d = Vector3.Distance(transform.position, c.transform.position);
-                if (d < nearest) { nearest = d; best = c; }
+                if (candidate == stats || candidate.Team == stats.Team ||
+                    candidate.Team == CombatTeam.Neutral || !candidate.IsAlive) continue;
+                MOBAStructure structure = candidate.GetComponent<MOBAStructure>();
+                if (structure != null && !structure.CanBeTargeted) continue;
+                float distance = Vector3.Distance(transform.position, candidate.transform.position);
+                if (distance > range) continue;
+                float score = ScoreTarget(candidate) - distance * .12f;
+                if (score > bestScore) { bestScore = score; best = candidate; }
             }
             return best;
+        }
+
+        private Combatant FindThreatNearAllyStructure(float range)
+        {
+            Combatant best = null;
+            float bestDistance = range;
+            foreach (MOBAStructure structure in FindObjectsOfType<MOBAStructure>())
+            {
+                Combatant structureStats = structure.GetComponent<Combatant>();
+                if (structureStats == null || structureStats.Team != stats.Team || !structureStats.IsAlive)
+                    continue;
+                foreach (Combatant candidate in FindObjectsOfType<Combatant>())
+                {
+                    if (candidate == stats || candidate.Team == stats.Team ||
+                        candidate.Team == CombatTeam.Neutral || !candidate.IsAlive ||
+                        candidate.GetComponent<MOBAStructure>() != null) continue;
+                    float threatDistance = Vector3.Distance(structure.transform.position, candidate.transform.position);
+                    float botDistance = Vector3.Distance(transform.position, candidate.transform.position);
+                    if (threatDistance <= 10f && botDistance < bestDistance)
+                    {
+                        bestDistance = botDistance;
+                        best = candidate;
+                    }
+                }
+            }
+            return best;
+        }
+
+        private float ScoreTarget(Combatant candidate)
+        {
+            if (candidate.GetComponent<MOBAMinion>() != null) return 3f;
+            if (candidate.GetComponent<HeroCombat>() != null) return 4f;
+            if (candidate.GetComponent<MOBAStructure>() != null) return 2f;
+            return 1f;
         }
     }
 
