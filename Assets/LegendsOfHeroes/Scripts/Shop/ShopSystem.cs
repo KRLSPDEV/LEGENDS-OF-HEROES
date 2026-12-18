@@ -63,6 +63,11 @@ namespace LegendsOfHeroes.Shop
             catalog.Add(new ShopItem { id = "hero_kael", displayName = "Kael", description = "Marksman hero", kind = ShopItemKind.Hero, price = 3000 });
             if (PlayerPrefs.GetInt(OwnedPrefix + "hero_auren", 0) == 0) { PlayerPrefs.SetInt(OwnedPrefix + "hero_auren", 1); PlayerPrefs.Save(); }
             catalog.Add(new ShopItem { id = "skin_auren_dawn", displayName = "Dawn Sentinel", description = "Auren cosmetic skin", kind = ShopItemKind.Skin, price = 1800 });
+            catalog.Add(new ShopItem { id = "skin_auren_celestial", displayName = "Auren • Celestial Vanguard", description = "Cyan celestial armor palette and subtle orbiting particles.", kind = ShopItemKind.Skin, price = 1500, featured = true });
+            catalog.Add(new ShopItem { id = "skin_nyx_celestial", displayName = "Nyx • Celestial Shade", description = "Icy cyan shadow armor palette and subtle orbiting particles.", kind = ShopItemKind.Skin, price = 1500 });
+            catalog.Add(new ShopItem { id = "skin_bram_celestial", displayName = "Bram • Celestial Guardian", description = "Celestial guardian armor palette and subtle orbiting particles.", kind = ShopItemKind.Skin, price = 1500 });
+            catalog.Add(new ShopItem { id = "skin_lyra_celestial", displayName = "Lyra • Celestial Arcanist", description = "Celestial arcane palette and subtle orbiting particles.", kind = ShopItemKind.Skin, price = 1500 });
+            catalog.Add(new ShopItem { id = "skin_kael_celestial", displayName = "Kael • Celestial Ranger", description = "Celestial ranger armor palette and subtle orbiting particles.", kind = ShopItemKind.Skin, price = 1500 });
             catalog.Add(new ShopItem { id = "emote_victory", displayName = "Victory Salute", description = "A hero emote", kind = ShopItemKind.Emote, price = 350 });
         }
     }
