@@ -20,6 +20,7 @@ namespace LegendsOfHeroes.Arena
                 ? Instantiate(hero.characterPrefab,position,rotation)
                 : HeroVisualFactory.Create(heroId);
             character.name=heroId.ToUpperInvariant()+" (Player)";
+            HeroSkinSystem.Apply(character,heroId,HeroSkinSystem.GetSelectedSkinId(heroId));
             character.transform.SetPositionAndRotation(position,rotation);
             if(character.GetComponent<CharacterController>()==null)
             {
