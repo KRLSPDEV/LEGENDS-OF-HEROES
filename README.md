@@ -128,10 +128,10 @@ The skin system supports Default, Celestial, Epic, Collector, and Event tiers fo
 ## Celestial lucky draw
 
 Each roll costs 50 demo Diamonds and randomly awards one reward:
-- 1 Celestial Coin (17%), 3 (16%), 4 (14%), 5 (12%), 9 (8%), or 10 (5.5%).
+- Celestial Coins: 1 coin (20.4%), 3 (19.2%), 4 (16.8%), 5 (14.4%), 9 (9.6%), or 10 (6.6%).
 - Emotes: Victory Salute (5%), Mystic Laugh (3%), or MVP Spotlight (2%).
 - Recall effects: Celestial Return, Starlight Gate, or Royal Portal (0.5% each).
-- Epic hero skins: Auren Solar Paladin (4%), or Nyx Void Dancer, Bram Ironwood Colossus, Lyra Starweaver, and Kael Ember Ranger (3% each).
+- Epic hero skins: Auren Solar Paladin, Nyx Void Dancer, Bram Ironwood Colossus, Lyra Starweaver, and Kael Ember Ranger (0.3% each).
 
 Duplicate emote, recall, or Epic skin drops convert into 5 Celestial Coins. Collector and Event skins remain limited-time event rewards; Celestial skins remain redeemable for 1,500 Celestial Coins. These are local prototype probabilities and ownership records; no real-money transactions are involved.
 
