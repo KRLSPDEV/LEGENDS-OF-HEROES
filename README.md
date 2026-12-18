@@ -122,7 +122,7 @@ The hero showcase now previews the currently equipped skin. Each of the five ori
 
 ## Skin rarity tiers
 
-The skin system supports Default, Celestial, Epic, Collector, and Event tiers for all five current heroes. Epic skins cost 599 Diamonds. Collector skins are exclusive event rewards requiring 10 Event Tokens; Event skins require 4 Event Tokens. Daily login grants 1 Event Token and claimed event missions grant 2 each. Collector and Event skins cannot be purchased from the shop. Celestial skins are never sold and unlock only after reaching hero mastery level 10. The hub shop uses Diamonds for heroes and Epic cosmetics; match-only equipment gold remains separate. These are procedural recolor-and-particle prototypes, not unique authored 3D meshes or bespoke animations. Currency, ownership, event progress, and mastery are local prototype data, not server-managed live services.
+The skin system supports Default, Celestial, Epic, Collector, and Event tiers for all five current heroes. Epic skins cost 599 Diamonds. Collector and Event skins are reserved for limited-time event rewards and are not directly purchasable. No event-token grind or event-progression track is included. Celestial skins are never sold and unlock only after reaching hero mastery level 10. The hub shop uses Diamonds for heroes and Epic cosmetics; match-only equipment gold remains separate. These are procedural recolor-and-particle prototypes, not unique authored 3D meshes or bespoke animations. Currency, ownership, event progress, and mastery are local prototype data, not server-managed live services.
 
 
 ## Skin signature combat effects
