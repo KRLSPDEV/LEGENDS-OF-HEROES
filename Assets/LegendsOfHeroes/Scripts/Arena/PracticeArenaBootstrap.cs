@@ -38,15 +38,15 @@ namespace LegendsOfHeroes.Arena
             if(GetComponent<EquipmentShopHUD>()==null) gameObject.AddComponent<EquipmentShopHUD>();
             if(GetComponent<MatchHUD>()==null) gameObject.AddComponent<MatchHUD>();
 
-            SpawnBot("Blue Bot 2",new Vector3(-3,0,-39),"bram",CombatTeam.Blue,new Vector3(0,0,35));
-            SpawnBot("Blue Bot 3",new Vector3(3,0,-39),"lyra",CombatTeam.Blue,new Vector3(0,0,35));
-            SpawnBot("Blue Bot 4",new Vector3(-5,0,-41),"kael",CombatTeam.Blue,new Vector3(0,0,35));
-            SpawnBot("Blue Bot 5",new Vector3(5,0,-41),"nyx",CombatTeam.Blue,new Vector3(0,0,35));
-            SpawnBot("Red Bot 1",new Vector3(-2,0,39),"kael",CombatTeam.Red,new Vector3(0,0,-35));
-            SpawnBot("Red Bot 2",new Vector3(2,0,39),"nyx",CombatTeam.Red,new Vector3(0,0,-35));
-            SpawnBot("Red Bot 3",new Vector3(-5,0,41),"bram",CombatTeam.Red,new Vector3(0,0,-35));
-            SpawnBot("Red Bot 4",new Vector3(5,0,41),"lyra",CombatTeam.Red,new Vector3(0,0,-35));
-            SpawnBot("Red Bot 5",new Vector3(0,0,43),"auren",CombatTeam.Red,new Vector3(0,0,-35));
+            SpawnBot("Blue Bot 2",new Vector3(-3,0,-39),"bram",CombatTeam.Blue,new Vector3(43,0,35));
+            SpawnBot("Blue Bot 3",new Vector3(3,0,-39),"lyra",CombatTeam.Blue,new Vector3(43,0,-35));
+            SpawnBot("Blue Bot 4",new Vector3(-5,0,-41),"kael",CombatTeam.Blue,new Vector3(0,0,43));
+            SpawnBot("Blue Bot 5",new Vector3(5,0,-41),"nyx",CombatTeam.Blue,new Vector3(0,0,43));
+            SpawnBot("Red Bot 1",new Vector3(-2,0,39),"kael",CombatTeam.Red,new Vector3(-43,0,-35));
+            SpawnBot("Red Bot 2",new Vector3(2,0,39),"nyx",CombatTeam.Red,new Vector3(-43,0,35));
+            SpawnBot("Red Bot 3",new Vector3(-5,0,41),"bram",CombatTeam.Red,new Vector3(0,0,-43));
+            SpawnBot("Red Bot 4",new Vector3(5,0,41),"lyra",CombatTeam.Red,new Vector3(0,0,-43));
+            SpawnBot("Red Bot 5",new Vector3(0,0,43),"auren",CombatTeam.Red,new Vector3(0,0,-43));
         }
         private void SpawnBot(string label,Vector3 position,string visualId,CombatTeam team,Vector3 laneGoal)
         {
