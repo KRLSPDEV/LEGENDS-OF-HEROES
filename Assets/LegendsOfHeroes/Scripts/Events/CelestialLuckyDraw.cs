@@ -19,7 +19,7 @@ namespace LegendsOfHeroes.Events
             "recall_celestial","recall_starlight","recall_royal",
             "skin_auren_epic","skin_nyx_epic","skin_bram_epic","skin_lyra_epic","skin_kael_epic"
         };
-        private static readonly int[] RewardWeights = {17,16,14,12,8,6,4,2,1,1,1,1,4,3,3,3,3};
+        private static readonly int[] RewardWeights = {34,32,28,24,16,11,10,6,4,1,1,1,8,6,6,6,6};
 
         public string Roll(ShopSystem shop)
         {
