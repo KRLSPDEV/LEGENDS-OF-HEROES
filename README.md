@@ -64,3 +64,7 @@ This is an early gameplay prototype. The code has not been compiled or tested in
 - Each level increases the player's damage by 3.5%; XP thresholds rise as the match progresses.
 - The match HUD now shows the player's level and an XP progress bar, including a MAX-level state.
 - This progression is currently local to the offline practice match and is not a server-authoritative ranked progression system.
+
+## Scaling lane waves
+
+Practice matches now spawn four minions per lane for each team every 25 seconds. Every third wave adds a slower, tougher siege minion that deals increased structure pressure. Minion health and damage gradually scale with wave number (capped), so later waves become more threatening without immediately overwhelming the opening minutes. This remains an offline prototype system; wave balance and pathing still need Unity playtesting.
