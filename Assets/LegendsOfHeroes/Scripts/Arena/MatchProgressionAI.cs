@@ -110,7 +110,8 @@ namespace LegendsOfHeroes.Arena
         private Vector3[] path;
         private int index;
         private float speed = 2.1f;
-        public void Initialize(Vector3[] lanePath) { path = (Vector3[])lanePath.Clone(); index = 0; }
+        private CombatTeam team;
+        public void Initialize(CombatTeam ownerTeam, Vector3[] lanePath) { team=ownerTeam; path=(Vector3[])lanePath.Clone(); index=0; }
         private void Awake() { stats = GetComponent<Combatant>(); }
         private void Update()
         {
