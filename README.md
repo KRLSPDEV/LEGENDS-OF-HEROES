@@ -93,3 +93,8 @@ Basic attacks now show short melee arcs for Auren, Nyx, and Bram, while Kael and
 
 The mobile practice HUD includes a dedicated right-side aim joystick. Drag it toward an enemy direction, then tap Skill 1, Skill 2, or Ultimate. Skills prioritize valid enemies inside the aim cone and range; if none are in the cone, combat falls back to the current target-lock / nearest-target behavior. The aim direction is relative to the camera yaw and remains selected after releasing the joystick. The camera-look drag area is kept separate from the aim stick.
 
+
+
+## Combat feedback HUD
+
+The practice match now adds lightweight world-projected health bars for heroes, minions, and structures, floating damage numbers, and an optional skill-range preview ring. Use the RANGE button to toggle the preview; tapping a skill button updates the preview radius to that skill's configured targeting range. Damage popups expire automatically and are capped to a small active list to limit mobile overhead.
