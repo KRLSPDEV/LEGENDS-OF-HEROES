@@ -123,7 +123,7 @@ namespace LegendsOfHeroes.Arena
             // The empowered Lord pressures nearby enemy structures and units.
             foreach (Combatant enemy in FindObjectsOfType<Combatant>())
             {
-                if (enemy.Team == stats.Team || enemy.Team == CombatTeam.Neutral || !enemy.IsAlive) continue;
+                if (enemy.Team == team || enemy.Team == CombatTeam.Neutral || !enemy.IsAlive) continue;
                 if (Vector3.Distance(transform.position, enemy.transform.position) < 3.8f)
                     enemy.TakeDamage(115f * Time.deltaTime);
             }
