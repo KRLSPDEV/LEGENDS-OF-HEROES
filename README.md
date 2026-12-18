@@ -76,3 +76,7 @@ Offline 5v5 bots now receive separate lane destinations instead of all marching 
 ## Live match minimap
 
 The practice-match HUD now draws a compact top-right minimap with the three lane routes, river, allied and enemy heroes, minions, defensive towers, team cores, and neutral jungle objectives. The selected player hero is highlighted in white. The minimap updates from live world positions and scales with screen width for landscape mobile layouts. Visual sizing and readability still need testing on actual Android aspect ratios.
+
+## Procedural hero rig and combat animation
+
+The generated fallback heroes now use articulated capsule-based arm and leg assemblies instead of static limb shapes. A lightweight `HeroAnimationDriver` adds a movement gait, idle torso motion, attack swing, and skill pose. `HeroCombat` triggers the attack and skill animation hooks. These are procedural prototype animations, not authored skeletal rigs or final character art; custom hero prefabs still need their own animation controllers.
