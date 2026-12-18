@@ -71,7 +71,7 @@ namespace LegendsOfHeroes.UI
             }
 
             Image contentBackground = CreateImage(canvas.transform, "Content Panel", new Color(0.075f, 0.09f, 0.16f, 0.96f));
-            content.rectTransform.SetParent(contentBackground.transform, false);
+            content = contentBackground.rectTransform;
             content.anchorMin = new Vector2(0.04f, 0.07f);
             content.anchorMax = new Vector2(0.96f, 0.72f);
             content.offsetMin = Vector2.zero;
