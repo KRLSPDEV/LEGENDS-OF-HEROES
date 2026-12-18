@@ -13,7 +13,9 @@ namespace LegendsOfHeroes.Arena
         private bool destroyOnDeath;
         public CombatTeam Team => team;
         public float Health => health;
-        public float MaxHealth => maxHealth + EquipmentHealthBonus;\n        private float EquipmentHealthBonus { get { MatchEquipmentSystem e=GetComponent<MatchEquipmentSystem>(); return e!=null?e.MaxHealthBonus:0f; } }\n        private float EquipmentDefense { get { MatchEquipmentSystem e=GetComponent<MatchEquipmentSystem>(); return e!=null?e.DefenseBonus:0f; } }
+        public float MaxHealth => maxHealth + EquipmentHealthBonus;
+        private float EquipmentHealthBonus { get { MatchEquipmentSystem e=GetComponent<MatchEquipmentSystem>(); return e!=null?e.MaxHealthBonus:0f; } }
+        private float EquipmentDefense { get { MatchEquipmentSystem e=GetComponent<MatchEquipmentSystem>(); return e!=null?e.DefenseBonus:0f; } }
         public bool IsAlive => health > 0f;
         public System.Action<float,float> HealthChanged;
         private void Awake() { health = maxHealth; }
@@ -63,7 +65,9 @@ namespace LegendsOfHeroes.Arena
             if (!owner.IsAlive || Time.time < nextAttack) return;
             Combatant target=FindTarget(attackRange+0.6f);
             if (target==null) return;
-            MatchEquipmentSystem equipment=GetComponent<MatchEquipmentSystem>();\n            float speedBonus=equipment!=null?equipment.AttackSpeedBonus:0f;\n            nextAttack=Time.time+attackCooldown/(1f+speedBonus);
+            MatchEquipmentSystem equipment=GetComponent<MatchEquipmentSystem>();
+            float speedBonus=equipment!=null?equipment.AttackSpeedBonus:0f;
+            nextAttack=Time.time+attackCooldown/(1f+speedBonus);
             Face(target.transform.position);
             target.TakeDamage((attackDamage + EquipmentPhysicalBonus) * DamageMultiplier, owner);
             Debug.Log(heroId+" basic attack hit "+target.name);
